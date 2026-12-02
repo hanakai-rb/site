@@ -12,7 +12,7 @@ First of all you need to define a ROM Container for Factory. For example if you 
 
 ```ruby
 Factory = ROM::Factory.configure do |config|
-  config.rom = my_rom_container
+  config.rom = MyApp::App.container["db.rom"]
 end
 
 Dir[File.dirname(__FILE__) + '/support/factories/*.rb'].each { |file| require file }
