@@ -207,7 +207,7 @@ container.register(:redis) { "Redis instance" }
 
 container[:redis] # => "Redis instance"
 
-require 'dry/container/stub'
+require 'dry/core/container/stub'
 
 # before stub you need to enable stubs for specific container
 container.enable_stubs!
@@ -223,7 +223,7 @@ container = Dry::Core::Container.new
 container.register(:redis) { "Redis instance" }
 container[:redis] # => "Redis instance"
 
-require 'dry/container/stub'
+require 'dry/core/container/stub'
 container.enable_stubs!
 
 container.stub(:redis, "Stubbed redis instance")
@@ -239,7 +239,7 @@ container = Dry::Core::Container.new
 container.register(:redis) { "Redis instance" }
 container.register(:db) { "DB instance" }
 
-require 'dry/container/stub'
+require 'dry/core/container/stub'
 container.enable_stubs!
 container.stub(:redis, "Stubbed redis instance")
 container.stub(:db, "Stubbed DB instance")
