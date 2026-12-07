@@ -28,7 +28,7 @@ bookshelf[development]> reload
 Reloading... done (38ms)
 ```
 
-In development, this reloads your app in place and keeps your session, including your local variables. When `config.code_reloading` is off, `reload` restarts the console instead. See the [code reloading guide](//guide/app/code-reloading) for more detail.
+In development, this reloads your app in place and keeps your session, including your local variables. When `config.reloading.enabled` is off, `reload` restarts the console instead. See the [code reloading guide](//guide/app/code-reloading) for more detail.
 
 ## Customization
 
