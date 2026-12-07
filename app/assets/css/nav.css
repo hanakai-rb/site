@@ -192,12 +192,25 @@
 #nav-projects-dropdown.nav-dropdown-closed {
   visibility: hidden;
   pointer-events: none;
+  /*
+   * Also clip the closed dropdown so it can never intercept clicks on page
+   * content below the header. Some engines (e.g. Firefox) hit-test through
+   * `visibility: hidden` / `pointer-events: none` on this fixed element,
+   * which made the closed dropdown's project links clickable.
+   */
+  clip-path: inset(0 0 100% 0);
+}
+
+#nav-projects-dropdown {
+  clip-path: inset(-100px);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   /* Delay visibility change until exit animation finishes */
   #nav-projects-dropdown.nav-dropdown-closed {
-    transition: visibility 150ms;
+    transition:
+      visibility 150ms,
+      clip-path 150ms;
   }
 
   /* Enter: pop down with spring */
