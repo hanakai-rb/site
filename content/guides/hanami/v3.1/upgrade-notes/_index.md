@@ -177,6 +177,24 @@ Params contracts now receive params with symbol keys rather than string keys.
 
 See [Malformed requests](//guide/actions/parameters#malformed-requests) for details.
 
+### Review your forms
+
+The form helpers have several small changes:
+
+- **Radio buttons now have an `id`,** made from the field id and the value, such as `book-format-hardcover`. If your page already uses one of these ids for another element, pass `id:` to the radio button to choose a different one.
+- **`datetime_field` is deprecated.** HTML no longer has a `datetime` input type, so browsers show this field as a plain text box. Use `datetime_local_field` instead.
+- **Date and time fields format `Date` and `Time` values** the way browsers expect, such as `2024-01-01T10:00`. If you pass a formatted string as `value:`, you can remove it, which also lets the field keep the user's input after a failed submission.
+- **`image_button` keeps relative URLs,** such as those from `asset_url`. URLs with a scheme other than `http:` or `https:` give an empty `src`.
+- **Forms in parts take their values from the part.** In a part, `helpers.form_for` now fills in fields whose names start with the part's name.
+
+See [Forms](//guide/helpers/forms) for details.
+
+### Add an error page for invalid CSRF tokens
+
+When `config.render_errors` is on, such as in production, an invalid CSRF token now gives a 422 response, not a 500. Add a `public/422.html` page for these errors. Otherwise, the response has a plain text body.
+
+See [CSRF protection](//guide/actions/sessions#csrf-protection) for details.
+
 ### Update your Minitest support files
 
 > [!NOTE]
@@ -272,6 +290,7 @@ Hanami 3.1 adds several new features. Adopt any of these if you want the capabil
 - **Response streaming.** Use `response.stream` to send a response in chunks. `send_file` now streams files too, rather than reading them into memory. See [Streaming responses](//guide/actions/request-and-response#streaming-responses).
 - **Eager exposures and declared locals.** Use `expose!` for exposures that must run before rendering, and declare your templates' locals to catch mistakes early. See [Eager exposures](//guide/views/input-and-exposures#eager-exposures) and [Declaring locals](//guide/views/templates-and-partials#declaring-locals).
 - **Database URLs from separate env vars.** Instead of a single `DATABASE_URL`, you can now give its parts as `DATABASE_HOST`, `DATABASE_NAME` and other env vars. See [Building the URL from separate env vars](//guide/database/configuration#building-the-url-from-separate-env-vars).
+- **Check boxes for a list of values.** Pass `multiple: true` to `check_box` to let users choose several values for one field. See [Check boxes for a list of values](//guide/helpers/forms#check-boxes-for-a-list-of-values).
 - **A custom app file location.** Set `HANAMI_APP_PATH` to load your app class from a file other than `config/app.rb`. See [Using a different app file](//guide/app#using-a-different-app-file).
 
 ## Getting help

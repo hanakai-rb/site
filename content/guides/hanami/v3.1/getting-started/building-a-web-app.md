@@ -574,6 +574,8 @@ To show a form for creating a new book, we don't need any special handling in ei
 <% end %>
 ```
 
+See [Forms](//guide/helpers/forms) for more about the form helpers.
+
 ### Handling form submissions
 
 Now that we have a form for creating books, we need to handle what happens when the form is submitted.
@@ -718,8 +720,8 @@ $ bin/hanami generate action books.update --skip-route --skip-tests
 
 To load the existing book in the edit view we need to update the view to expose the book:
 
-```sql
-<!-- app/views/books/edit.rb -->
+```ruby
+# app/views/books/edit.rb
 
 module Bookshelf
   module Views
@@ -754,14 +756,9 @@ To show a form for updating an existing book we can change the generated templat
     <%= f.submit "Update" %>
   </div>
 <% end %>
-
-<!--
-The Hanami form helpers show the existing values by default
-  when we declare that the form is for the book.
-You can also specify a value for the field utilizing the value parameter:
-  <%= f.text_field :title, value: "#{book.title} updated at #{Time.now}" %>
--->
 ```
+
+Since we've named the form `:book`, the same name as our exposure, the form fills in the book's existing title and author. See [Field values](//guide/helpers/forms#field-values) for more.
 
 To complete our update action, we can add a method to our book repo to update an existing book:
 
