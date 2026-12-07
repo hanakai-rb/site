@@ -3,6 +3,7 @@ title: Overview
 pages:
   - string-escaping
   - html
+  - forms
   - assets
   - number-formatting
 ---
