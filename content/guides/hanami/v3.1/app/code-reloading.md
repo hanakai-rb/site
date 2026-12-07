@@ -8,7 +8,7 @@ Hanami reloads your app's code in development, so you can see your changes witho
 
 When you run `hanami server` (or `hanami dev`) in development, Hanami checks your app's files at the start of each request. If a file has changed since the last request, Hanami reloads the app in place, then handles the request with the fresh code. The server process keeps running the whole time.
 
-Hanami looks for changes to Ruby files, YAML files (such as translations) and templates in your `app/`, `config/`, `lib/` and `slices/` directories. It notices files you edit, add, delete or rename.
+Hanami looks for changes to Ruby files, YAML files (such as translations) and templates in your `app/`, `config/`, `lib/` and `slices/` directories. It notices files you edit, add, delete or rename. To watch other directories, see [watching other directories](#watching-other-directories).
 
 Server reloading comes from the hanami-reloader gem, which new apps include in their `Gemfile`:
 
@@ -79,7 +79,11 @@ Your app class stays the same object, so `run Hanami.app` in `config.ru` can kee
 
 ## Configuring code reloading
 
-Code reloading is controlled by `config.code_reloading`, which is `true` in development and `false` in all other environments.
+Configure code reloading with `config.reloading` in your app class. These settings are app-wide: slices use the app's values.
+
+### Turning reloading on or off
+
+Code reloading is controlled by `config.reloading.enabled`, which is `true` in development and `false` in all other environments.
 
 To change it, set it in your app class:
 
@@ -88,9 +92,25 @@ To change it, set it in your app class:
 
 module Bookshelf
   class App < Hanami::App
-    config.code_reloading = false
+    config.reloading.enabled = false
   end
 end
 ```
 
-This setting is app-wide: slices use the app's value.
+When this is `false`, the server starts without code reloading, and `reload` in the console restarts the console instead.
+
+### Watching other directories
+
+By default, the server watches your `app/`, `config/`, `lib/` and `slices/` directories. This includes everything inside each slice, such as `slices/admin/lib/`. If your app loads code from another directory, add it to `config.reloading.watch_dirs`:
+
+```ruby
+# config/app.rb
+
+module Bookshelf
+  class App < Hanami::App
+    config.reloading.watch_dirs += ["auth_app"]
+  end
+end
+```
+
+Paths are relative to your app's root. You can also give absolute paths.

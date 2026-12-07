@@ -67,9 +67,13 @@ Sets the keys for the app components to be automatically imported into each slic
 
 Sets an array of paths (relative to the root of the app or any slice) to be excluded from component auto-registration. Defaults to `["entities"]`. See the [containers and components guide](//page/container-and-components) for more detail.
 
-### `code_reloading`
+### `reloading.enabled`
 
 Sets whether the app can be reloaded in place, using `Hanami.app.reload`. Defaults to `true` in development and `false` in all other environments. This setting is app-wide, and must be set before the app is prepared. See the [code reloading guide](//page/code-reloading) for more detail.
+
+### `reloading.watch_dirs`
+
+Sets the directories that the server watches for changes in development. When a file in one of these directories changes, the server reloads the app. Defaults to `["app", "config", "lib", "slices"]`. See the [code reloading guide](//page/code-reloading#watching-other-directories) for more detail.
 
 ## Router
 
