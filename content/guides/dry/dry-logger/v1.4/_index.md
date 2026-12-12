@@ -119,6 +119,37 @@ logger.info { {action: "cache_miss", key: "user:123"} }
 # action="cache_miss" key="user:123"
 ```
 
+You can give a message along with a payload block. The block builds the payload only if the log level lets the entry through:
+
+```ruby
+logger.info("Cache miss") { {key: "user:123"} }
+# Cache miss key="user:123"
+```
+
+This works with exceptions too, so you can add details to an error without building them up front:
+
+```ruby
+begin
+  1 / 0
+rescue => e
+  logger.error(e) { {path: request.path} }
+  # path="/users/42"
+  #   divided by 0 (ZeroDivisionError)
+  #   /path/to/file.rb:10:in 'Integer#/'
+  #   /path/to/file.rb:10:in '<main>'
+end
+```
+
+If you give keyword arguments as well as a payload block, dry-logger merges the two payloads. If a key is in both, the block's value wins:
+
+```ruby
+logger.info("Cache miss", key: "user:123") { {store: "redis"} }
+# Cache miss key="user:123" store="redis"
+
+logger.info("Cache miss", key: "user:123") { {key: "user:456"} }
+# Cache miss key="user:456"
+```
+
 ### Customizing progname per entry
 
 Override the logger's default progname for specific log entries:
@@ -130,9 +161,16 @@ logger = Dry.Logger(:my_app)
 logger.info("Request received", progname: "http_server", path: "/api/users")
 # Logs with progname "http_server" instead of "my_app"
 
-# Or pass as first argument with block-based logging
+# Or pass as first argument when the block returns a message
 logger.info("worker") { "Job completed" }
 # Logs with progname "worker"
+```
+
+Passing the progname as the first argument works only when the block returns a message. If the block returns a payload, the first argument is the message, so use the `progname:` keyword instead:
+
+```ruby
+logger.info("Job completed", progname: "worker") { {job_id: 42} }
+# Logs "Job completed job_id=42" with progname "worker"
 ```
 
 ## Output streams
