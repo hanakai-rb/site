@@ -23,7 +23,7 @@ end
 
 We can take an educated guess about what shape each of the arguments takes: IDs would be integers (or maybe a UUID or ULID?) and like type is probably some enum (but symbol or string?). But if we provide wrong data, we will often end up with a cryptic error, such as a Rom exception saying we are querying an integer column with a string.
 
-So let's refine it with the new validation extension (and some help from [Dry Types](http://hanakai.org/learn/dry/dry-types)):
+So let's refine it with the new validation extension (and some help from [Dry Types](/learn/dry/dry-types)):
 
 ```ruby
 require "dry/operation/extensions/validation"
@@ -91,4 +91,4 @@ end
 
 This should make your operation more resilient with clearer error messages and better-defined APIs. You can find the complete documentation of this new feature [here](/learn/dry/dry-operation/v1.2/extensions/validation).
 
-That's not all, though. This release also brings wider support of monads in `#step` method – you can now return any object responding to `#to_result`, such as `Try`, `Maybe` and `Validated`. We also have a nice new guide to [migrate from Dry Transaction](/learn/dry/dry-operation/v1.2/migrating-from-dry-transaction). You can find the full list in the [changelog](https://github.com/dry-rb/dry-operation/blob/main/CHANGELOG.md#120---2026-11-20).
+That's not all, though. This release also brings wider support of monads in `#step` method – you can now return any object responding to `#to_result`, such as `Try`, `Maybe` and `Validated`. We also have a nice new guide to [migrate from Dry Transaction](/learn/dry/dry-operation/v1.2/migrating-from-dry-transaction). You can find the full list in the [changelog](https://github.com/dry-rb/dry-operation/blob/main/CHANGELOG.0).
