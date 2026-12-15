@@ -1,10 +1,10 @@
 ---
-title: Dry Operation 1.2 released
-date: 2026-11-24 00:00:00 UTC
+title: "Dry Operation 1.2: now with built-in validations"
+date: 2026-12-15 00:00:00 UTC
 tags: announcements
 author: Paweł Świątkowski
 org: dry
-excerpt: Read what's new in Dry Operation.
+excerpt: Add validation contracts with Dry Operation's newest extension.
 ---
 
 A few days ago we released version 1.2.0 of Dry Operation – the engine behind Hanami's [operation layer](/learn/hanami/v3.0/operations), but also a standalone library for organizing business logic.
@@ -21,9 +21,9 @@ class LikePost < Dry::Operation
 end
 ```
 
-We can take an educated guess about what shape each of the arguments takes: IDs would be integers (or maybe a UUID or ULID?) and like type is probably some enum (but symbol or string?). But if we provide wrong data, we will often end up with a cryptic error, such as a ROM exception saying we are querying an integer column with a string.
+We can take an educated guess about what shape each of the arguments takes: IDs would be integers (or maybe a UUID or ULID?) and like type is probably some enum (but symbol or string?). But if we provide wrong data, we will often end up with a cryptic error, such as a Rom exception saying we are querying an integer column with a string.
 
-So let's refine it with the new validation extension:
+So let's refine it with the new validation extension (and some help from [Dry Types](http://hanakai.org/learn/dry/dry-types)):
 
 ```ruby
 require "dry/operation/extensions/validation"
@@ -53,7 +53,7 @@ LikePost.new.call(post_id: 1, user_id: 2, like_type: "anger")
 #=> Failure([:invalid, #<Dry::Validation::Result{post_id: 1, user_id: 2, like_type: "anger"} errors={like_type: ["must be one of: love, funny, insightful"]}>])
 ```
 
-You are not limited to just schema validations. Replace `params` with `contract` and you can have a proper [contract from Dry Validation](/learn/dry/dry-validation/v1.11/rules).
+You are not limited to just schema validations. Replace `params` with `contract` and you can have a proper [contract from Dry Validation](/learn/dry/dry-validation/rules).
 
 You don't need to validate everything that goes into `call` — you can limit the validation to only certain keys. This supports a common practice of separating the data from the context. If you are creating an event, you want the event data (name, description, start date, end date) and the context in which it's created:
 
@@ -90,3 +90,5 @@ end
 ```
 
 This should make your operation more resilient with clearer error messages and better-defined APIs. You can find the complete documentation of this new feature [here](/learn/dry/dry-operation/v1.2/extensions/validation).
+
+That's not all, though. This release also brings wider support of monads in `#step` method – you can now return any object responding to `#to_result`, such as `Try`, `Maybe` and `Validated`. We also have a nice new guide to [migrate from Dry Transaction](/learn/dry/dry-operation/v1.2/migrating-from-dry-transaction). You can find the full list in the [changelog](https://github.com/dry-rb/dry-operation/blob/main/CHANGELOG.md#120---2026-11-20).
