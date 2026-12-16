@@ -206,6 +206,14 @@ Params contracts now receive params with symbol keys rather than string keys.
 
 See [Malformed requests](//guide/actions/parameters#malformed-requests) for details.
 
+### Review params that come from more than one source
+
+When a param with the same name is in both the query string and the request body, your actions now get the body value. Previously, the query string value won for flat params, and for nested params from a form body.
+
+The order is now path variables, then the request body, then the query string. If your actions read a param that a client can send in both the query string and the body, check that they still get the value you expect. To read the value from one source, use the new `params.query` or `params.body`.
+
+See [Parameter sources](//guide/actions/parameters#parameter-sources) for details.
+
 ### Review your forms
 
 The form helpers have several small changes:
@@ -317,6 +325,7 @@ Hanami 3.1 adds several new features. Adopt any of these if you want the capabil
 - **Settings from YAML files.** Hanami now reads settings from `config/settings/default.yml` and a file for each env, such as `config/settings/production.yml`. Values in `ENV` still take precedence. See [YAML settings files](//guide/app/settings#yaml-settings-files).
 - **Collection and member routes.** Use `collection` and `member` blocks inside `resources` to add your own routes to a resource. See [Resource routes](//guide/routing#resource-routes).
 - **Middleware for some routes.** Use `scope` without a path to add middleware to a group of routes without changing their paths or names. See [Router middleware](//guide/actions/rack-integration#router-middleware).
+- **Params from each source.** Use `params.path`, `params.query` and `params.body` to read the params from just one part of the request. See [Parameter sources](//guide/actions/parameters#parameter-sources).
 - **Response streaming.** Use `response.stream` to send a response in chunks. `send_file` now streams files too, rather than reading them into memory. See [Streaming responses](//guide/actions/request-and-response#streaming-responses).
 - **Eager exposures and declared locals.** Use `expose!` for exposures that must run before rendering, and declare your templates' locals to catch mistakes early. See [Eager exposures](//guide/views/input-and-exposures#eager-exposures) and [Declaring locals](//guide/views/templates-and-partials#declaring-locals).
 - **Database URLs from separate env vars.** Instead of a single `DATABASE_URL`, you can now give its parts as `DATABASE_HOST`, `DATABASE_NAME` and other env vars. See [Building the URL from separate env vars](//guide/database/configuration#building-the-url-from-separate-env-vars).

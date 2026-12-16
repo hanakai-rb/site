@@ -41,6 +41,37 @@ def handle(request, response)
 end
 ```
 
+If a param with the same name comes from more than one source, Hanami uses the value from the highest source in this list:
+
+1. Path variables
+2. The request body
+3. The query string
+
+For example, a path variable always wins over a body param or query string param with the same name:
+
+```ruby
+# Route: patch "/books/:id"
+# PATCH /books/1?id=2, with the JSON body {"id": 3}
+request.params[:id] # => "1"
+```
+
+For a nested param, the body value replaces the whole query string value. Hanami doesn't merge the two:
+
+```ruby
+# PATCH /books/1?book[author]=Herbert, with the JSON body {"book": {"title": "Dune"}}
+request.params[:book] # => {title: "Dune"}
+```
+
+To read the params from just one source, use `params.path`, `params.query` or `params.body`. These give the raw params from that source, before any [validation](#parameter-validation):
+
+```ruby
+# Route: patch "/books/:id"
+# PATCH /books/1?page=2, with the JSON body {"title": "Dune"}
+request.params.path  # => {id: "1"}
+request.params.query # => {page: "2"}
+request.params.body  # => {title: "Dune"}
+```
+
 ## Accessing parameters
 
 Request parameters are referenced by symbols.
