@@ -73,6 +73,31 @@ end
 raise DeployFailed.new("production")
 ```
 
+### Styled messages
+
+The message can be [styled text](//page/output-and-styling):
+
+```ruby
+class Deploy < Dry::CLI::Command
+  FAILURE = style.bold.red
+
+  def call
+    raise Dry::CLI::ExitError, FAILURE["deploy failed"] unless deployed?
+  end
+end
+```
+
+The CLI writes the message to `stderr` like any other styled text. It's styled when `stderr` is a terminal, and plain when it's a file or a pipe.
+
+The error's `#message` is always plain text, so your logs and any code that rescues the error won't see escape sequences. To get the styled text back, use `#styled_message`:
+
+```ruby
+error = Dry::CLI::ExitError.new(FAILURE["deploy failed"])
+
+error.message        # => "deploy failed"
+error.styled_message # => the styled text
+```
+
 Other errors are not rescued. They keep their backtrace, so you can find the bug:
 
 ```shell
