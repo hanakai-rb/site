@@ -66,6 +66,8 @@ ERROR = Dry::CLI::Style.bold.red
 errors.map(&ERROR).each { |line| stderr.puts line }
 ```
 
+You can also give styled text to `Dry::CLI::ExitError`. See [Errors and exit codes](//page/errors-and-exit-codes#styled-messages).
+
 ## Available styles
 
 Weights and decorations: `bold`, `dim`, `italic`, `underline`, `blink`, `reverse`, `invisible`.
