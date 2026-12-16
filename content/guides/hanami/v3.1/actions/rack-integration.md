@@ -104,7 +104,7 @@ $  bundle exec hanami middleware
 
 ## Router middleware
 
-Middleware can also be added via your routes configuration in `config/routes.rb`. Middleware added here is added after any middleware added via app config.
+You can also add middleware in your routes, in `config/routes.rb`. Call `use` outside any block to add middleware for every request. It runs after the middleware from your app config.
 
 ```ruby
 # config/routes.rb
@@ -118,7 +118,9 @@ module Bookshelf
 end
 ```
 
-Adding middleware via your routes config lets you add middleware to specific routes.
+### Middleware for specific routes
+
+To add middleware for only some of your routes, call `use` inside a `scope` or `slice` block. The middleware runs for the routes you define in that block.
 
 ```ruby
 # config/routes.rb
@@ -154,6 +156,75 @@ $ bundle exec hanami middleware
 /restricted    Rack::Auth::Basic
 /admin         Rack::Auth::Basic
 ```
+
+Here, `Rack::Auth::Basic` runs for `/restricted/page` and `/admin/books`, but not for the root route.
+
+Middleware in a block runs for every route in the block, whether you define the route before or after the `use` call. It doesn't run for routes outside the block, even when their paths start with the block's path:
+
+```ruby
+scope "admin" do
+  use AdminAuthentication
+
+  get "/dashboard", to: "admin.dashboard" # Runs AdminAuthentication
+end
+
+get "/admin/login", to: "sessions.new" # Doesn't run AdminAuthentication
+```
+
+If you have more than one block with the same path, they share their middleware. When you nest blocks, the outer block's middleware runs first.
+
+To add middleware to some routes without changing their paths or names, use `scope` without a path:
+
+```ruby
+scope do
+  use RateLimit
+
+  post "/sign_in", to: "sessions.create"
+end
+```
+
+Each `scope` without a path has its own middleware, which it doesn't share with any other block.
+
+When a request matches no route, Hanami runs the middleware of the deepest block that matches the request's path, then returns the 404. So authentication in `scope "admin"` also covers unknown paths, like `/admin/missing`.
+
+### Middleware for resources
+
+You can also call `use` inside `resources` and `resource` blocks, and inside `member` and `collection` blocks:
+
+```ruby
+# config/routes.rb
+
+module Bookshelf
+  class Routes < Hanami::Routes
+    resources :books do
+      # Runs for every route in the resource, including nested resources
+      use SignIn
+
+      member do
+        # Runs for show, edit, update, destroy and the routes in this block
+        use OwnerCheck
+
+        post "/publish", to: "books.publish", as: :publish
+      end
+
+      collection do
+        # Runs for index, new, create and the routes in this block
+        use RateLimit
+
+        get "/search", to: "books.search", as: :search
+      end
+    end
+  end
+end
+```
+
+The `resources` block's middleware runs first, then the middleware from the `member` or `collection` block.
+
+### When router middleware runs
+
+Middleware from your app config, and from `use` outside any block, runs _before_ routing. Middleware in a block runs _after_ the router chooses a route, just before the action.
+
+This means middleware in a block can't send a request to a different route. If it changes the request's method, your app responds with 405 Method Not Allowed. If your middleware needs to change how a request is routed, add it with `config.middleware.use` instead. This is how Hanami adds `Rack::MethodOverride`, which lets HTML forms send `PATCH` and `DELETE` requests.
 
 ## Using config.ru
 

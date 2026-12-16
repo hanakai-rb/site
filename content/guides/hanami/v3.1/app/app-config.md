@@ -83,7 +83,9 @@ Sets the base URL for the app's web server. This is used when building URLs for 
 
 ### `middleware`
 
-Configures the Rack middleware stack to be used by the app's router. Defaults to an empty middleware stack.
+Configures the Rack middleware stack to be used by the app's router. This middleware runs for every request, before routing. Defaults to an empty middleware stack.
+
+To add middleware for only some of your routes, call `use` inside a block in your routes instead. See [Router middleware](//guide/actions/rack-integration#router-middleware).
 
 Add a middleware with `use`:
 

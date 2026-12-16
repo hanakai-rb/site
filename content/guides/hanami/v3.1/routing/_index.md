@@ -375,6 +375,8 @@ scope "authors/:author_id", as: :author do
 end
 ```
 
+To add Rack middleware for only the routes in a scope, call `use` inside the scope's block. This also works in `slice`, `resources`, `member` and `collection` blocks. See [Router middleware](//guide/actions/rack-integration#router-middleware).
+
 ## Redirects
 
 Redirects can be added using `redirect_permanent`, which uses a `301` status code:
