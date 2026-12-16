@@ -192,7 +192,13 @@ Error messages from your Dry Validation contracts are now translated with your s
 
 To keep the previous behaviour for a contract, set `config.messages.backend = :yaml` in that contract.
 
-This requires dry-schema 1.17 or later. See [Translating validation messages](//guide/i18n#translating-validation-messages) for how to add your own translations.
+This requires dry-validation 1.12 or later. Update it in your `Gemfile`:
+
+```ruby
+gem "dry-validation", "~> 1.12"
+```
+
+See [Translating validation messages](//guide/i18n#translating-validation-messages) for how to add your own translations.
 
 ### Review your handling of bad requests
 
