@@ -119,6 +119,35 @@ Resource routes now give more consistent names and params. Review your routes wi
 
 See [Resource routes](//guide/routing#resource-routes) for details.
 
+### Review your router middleware
+
+If you call `use` inside a `scope`, `slice`, `resources` or `resource` block in your routes, that middleware now runs only for the routes you define in the block. It runs after the router chooses a route. Previously, it ran before routing, for every request whose path started with the block's path. Middleware from `config.middleware`, and from `use` outside any block, still runs before routing, for every request.
+
+Check your routes for these changes:
+
+- **Routes outside the block no longer run its middleware,** even when their paths start with the block's path. If a route needs the middleware, move it into the block, or into another block with the same path. Blocks with the same path share their middleware.
+- **Middleware in a block can't send a request to a different route.** If it changes the request's method, your app responds with 405 Method Not Allowed. If your middleware needs to change how a request is routed, add it with `config.middleware.use` instead.
+- **`use` in a `resources` block now runs for all of the resource's routes,** including `index`, `new` and `create`.
+- **`use` at the top of a slice's own `config/routes.rb`** now runs after routing when you include the slice with `slice` in your app's routes.
+
+Requests that match no route still run the middleware of the deepest block that matches their path. So authentication in `scope "admin"` still covers unknown paths, like `/admin/missing`.
+
+`config.middleware.use` no longer accepts a `path_prefix:` option. A prefix other than `"/"` raises a `Hanami::UnsupportedMiddlewareSpecError`. Call `use` inside a `scope` or `slice` block in your routes instead:
+
+```ruby
+# Before, in config/app.rb:
+# config.middleware.use AdminAuthentication, path_prefix: "/admin"
+
+# After, in config/routes.rb:
+scope "admin" do
+  use AdminAuthentication
+
+  get "/dashboard", to: "admin.dashboard"
+end
+```
+
+See [Router middleware](//guide/actions/rack-integration#router-middleware) for details.
+
 ### Review your SQLite databases
 
 For apps using SQLite, Hanami now applies a set of default pragmas to every database connection, including `journal_mode = wal`. Your existing SQLite databases will switch to WAL mode on upgrade. SQLite stores this mode in the database file, and creates `-wal` and `-shm` files beside the database while it is in use.
@@ -287,6 +316,7 @@ Hanami 3.1 adds several new features. Adopt any of these if you want the capabil
 
 - **Settings from YAML files.** Hanami now reads settings from `config/settings/default.yml` and a file for each env, such as `config/settings/production.yml`. Values in `ENV` still take precedence. See [YAML settings files](//guide/app/settings#yaml-settings-files).
 - **Collection and member routes.** Use `collection` and `member` blocks inside `resources` to add your own routes to a resource. See [Resource routes](//guide/routing#resource-routes).
+- **Middleware for some routes.** Use `scope` without a path to add middleware to a group of routes without changing their paths or names. See [Router middleware](//guide/actions/rack-integration#router-middleware).
 - **Response streaming.** Use `response.stream` to send a response in chunks. `send_file` now streams files too, rather than reading them into memory. See [Streaming responses](//guide/actions/request-and-response#streaming-responses).
 - **Eager exposures and declared locals.** Use `expose!` for exposures that must run before rendering, and declare your templates' locals to catch mistakes early. See [Eager exposures](//guide/views/input-and-exposures#eager-exposures) and [Declaring locals](//guide/views/templates-and-partials#declaring-locals).
 - **Database URLs from separate env vars.** Instead of a single `DATABASE_URL`, you can now give its parts as `DATABASE_HOST`, `DATABASE_NAME` and other env vars. See [Building the URL from separate env vars](//guide/database/configuration#building-the-url-from-separate-env-vars).
