@@ -267,7 +267,7 @@ If you're upgrading, check our [upgrade notes][upgrade-notes-params] for changes
 
 ## Faster routing
 
-We keep working to make Hanami fast, and 3.1 handles more requests with less memory. On Jeremy Evans's [r10k](https://github.com/jeremyevans/r10k) benchmark, with 10,000 routes, it serves **17% more requests per second** than 3.0, while using **8% less memory**. Path and URL generation in the router is also **around 10x faster**, so pages with lots of links render faster too.
+We keep working to make Hanami fast, and 3.1 handles more requests with less memory. On Jeremy Evans' [r10k](https://github.com/jeremyevans/r10k) benchmark, with 10,000 routes, it serves **17% more requests per second** than 3.0, while using **8% less memory**. Path and URL generation in the router is also **around 10x faster**, so pages with lots of links render faster too.
 
 Thank you to [Philip Arndt](https://github.com/parndt) for his contributions to our performance work!
 
