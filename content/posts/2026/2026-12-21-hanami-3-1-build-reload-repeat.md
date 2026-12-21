@@ -1,6 +1,6 @@
 ---
 title: "Hanami 3.1: Build. Reload. Repeat."
-date: 2026-12-21 10:00:00 UTC
+date: 2026-12-21 13:00:00 UTC
 tags: announcements
 author: Tim Riley
 org: hanami
