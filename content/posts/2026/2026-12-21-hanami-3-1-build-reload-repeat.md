@@ -21,12 +21,12 @@ Hanami 3.1 has an all new error page for development:
   <img src="/blog/assets/2026-12-21-hanami-3-1-build-reload-repeat/error-page-dark.webp" alt="Hanami's new error page for a NoMethodError, “undefined method jion for an instance of Array”, with carets under the typo and a suggested fix: “Did you mean join?” Below are the backtrace, the source code around the error, the frame's local variables, and panels for the request and its headers" class="dark-only">
 </p>
 
-Every frame of the backtrace has its own interactive console. The page also shows you:
+Every frame in the backtrace has its own console, so you can inspect your app's state at the exact point where it failed. The page also gives you:
 
 - The full `cause` chain for your exception, along with `did_you_mean` suggestions and `error_highlight` carets.
 - Links to open each file in your editor, including VS Code, Cursor, Zed and Sublime Text. Set `HANAMI_EDITOR` to choose yours.
 - Search across the whole page, and a button to copy the entire error as Markdown, ready to paste into an issue.
-- Your app's routes when you hit a 404, along with a suggestion for the closest match: visit `/bookz/1` and it'll point you to `/books/:id`.
+- Your app's full list of routes when you hit a 404, along with a suggestion for the closest match: visit `/bookz/1` and it'll point you to `/books/:id`.
 
 The page also shows your request params, session, cookies and headers. Hanami filters these with your app's `config.logger.filters`, so secrets stay hidden here just like in your logs.
 
@@ -92,7 +92,9 @@ Hanami::Diagnostics.register "Sequel::Error", Bookshelf::Diagnostics::MissingTab
 
 If you maintain a gem, you can ship diagnostics too, using your gemspec metadata. Your users can then see your advice right next to the error.
 
-This API is experimental, and we'd love your help to shape it. Read the [error diagnostics guide][diagnostics-guide], give it a try, and let us know how you go.
+For now, Hanami ships one diagnostic of its own: the routes list and closest match you see on a 404. We plan to add more in future releases.
+
+The diagnostics API is experimental, and we'd love your help to shape it. Read the [error diagnostics guide][diagnostics-guide], give it a try, and let us know how you go.
 
 [diagnostics-guide]: /learn/hanami/v3.1/app/error-pages#error-diagnostics
 
@@ -108,7 +110,7 @@ In `hanami console`, `reload` now reloads in place too, so you keep your session
 
 Underneath all of this is a new `Hanami.app.reload` API, which you can call from your own tools.
 
-Our new reloader replaces Guard and Guard::Puma, which have reloaded Hanami apps since 2.0. Thank you to the [Guard maintainers][guard-maintainers] and [Jesse Cooke](https://github.com/jc00ke) for all their work over the years, and to [Andrea Fomera](https://github.com/afomera) for building its successor!
+Our new reloader replaces Guard and Guard::Puma, which have reloaded Hanami apps since 2.0. Thank you to the [Guard maintainers][guard-maintainers] and [Jesse Cooke](https://github.com/jc00ke) for all their work over the years, and to [Andrea Fomera](https://github.com/afomera) for building their successor!
 
 Learn more in our [code reloading guide][reloading-guide].
 
@@ -276,7 +278,7 @@ SQLite apps get faster too. Every SQLite connection now gets a well-tuned set of
 There's plenty more for your database:
 
 - Build your database URL from separate env vars like `DATABASE_HOST` and `DATABASE_NAME` instead of a single `DATABASE_URL`.
-- Choose your own migrations table with `migrations_table`, handy when your database already has a `schema_migrations` table from another app.
+- Choose the name of your migrations table, handy when your database already has a `schema_migrations` table from another framework.
 - Write your migrations in plain SQL, with `hanami generate migration --sql`.
 - Use the `hanami db` commands with MariaDB.
 - Skip the structure dump after a rollback, with `hanami db rollback --no-dump`.
@@ -294,6 +296,7 @@ We've hardened Hanami across the board for 3.1:
 - Our middleware and params redesigns remove whole classes of issues, the kinds behind several of our recent security fixes.
 - `hanami dev` now listens on localhost only, so your dev server isn't reachable from other machines on your network. If you run it in Docker or a VM, set `HANAMI_HOST=0.0.0.0`.
 - `link_to` no longer outputs an `href` for `javascript:` or `data:` URLs, and `form_for` raises an error for them.
+- [Log filters](/learn/hanami/v3.1/logger/configuration#log-filters) now match any part of a key, ignoring case, so the defaults hide keys like `password_confirmation`, `client_secret` and `api_key`. For an exact match, use a regexp.
 - Hanami Mailer rejects line breaks in headers, to prevent header injection, and filters your SMTP password when inspected. (Thank you [Trung Lê](https://github.com/runlevel5)!)
 
 Hanami 3.1 also includes every security fix from our 3.0.x releases.
@@ -303,7 +306,7 @@ Hanami 3.1 also includes every security fix from our 3.0.x releases.
 All up, Hanami 3.1 brings over 200 changes across our gems. Here are a few more highlights:
 
 - Load your settings from [YAML files](/learn/hanami/v3.1/app/settings#yaml-settings-files): `config/settings/default.yml`, plus a file for each env, like `config/settings/production.yml`. Env vars still take precedence. (Thank you [Aaron Allen](https://github.com/aaronmallen)!)
-- Messages from your contracts and action params are now [translated](/learn/hanami/v3.1/i18n#translating-validation-messages), following your slice's translations and current locale. (Thank you [Philip Arndt](https://github.com/parndt)!)
+- Messages from your contracts and action params are now [translated](/learn/hanami/v3.1/i18n#translating-validation-messages), following your slice's translations and current locale.
 - [Partials are found](/learn/hanami/v3.1/views/templates-and-partials#how-partials-are-looked-up) closest first: `render "form"` from `books/edit.html.erb` now renders `books/_form.html.erb` before a shared `_form.html.erb`.
 - Errors raised while auto-rendering views now go through your action's exception handling.
 - `check_box` takes `multiple: true`, for choosing several values for one field, and date and time fields now format `Date` and `Time` values the way browsers expect.
