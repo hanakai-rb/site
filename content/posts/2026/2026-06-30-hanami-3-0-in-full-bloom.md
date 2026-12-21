@@ -253,7 +253,7 @@ Already on 2.3? Our [3.0 upgrade notes](/learn/hanami/v3.0/upgrade-notes) walk y
 Thank you to everyone who contributed to this release:
 
 - [Aaron Allen](https://github.com/aaronmallen)
-- [Adam Lassek](https://github.com/adamlassek)
+- [Adam Lassek](https://github.com/alassek)
 - [Carolyn Cole](https://github.com/carolyncole)
 - [Edouard](https://github.com/inouire)
 - [Jane Sandberg](https://github.com/sandbergja)

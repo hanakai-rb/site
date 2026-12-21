@@ -9,9 +9,7 @@ pages:
 
 These notes cover an upgrade from 3.0 to 3.1.
 
-<!-- TODO: Link "Hanami 3.1 release announcement" below once it's published. -->
-
-Hanami 3.1 brings in-place code reloading, a new development error page, lazy view exposures, response streaming, and much more. For a complete overview of everything new in this release, see the Hanami 3.1 release announcement. The notes below focus on the specific steps to upgrade an existing app.
+Hanami 3.1 brings in-place code reloading, a new development error page, lazy view exposures, response streaming, and much more. For a complete overview of everything new in this release, see the [Hanami 3.1 release announcement](/blog/2026/12/21/hanami-3-1-build-reload-repeat). The notes below focus on the specific steps to upgrade an existing app.
 
 ## Required changes
 
