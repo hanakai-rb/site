@@ -51,7 +51,27 @@ Then run `npm install`.
 
 Code reloading no longer uses Guard. `hanami server` now keeps a single process running and reloads your app's code in place on the next request after a file changes. See [Code reloading](//guide/app/code-reloading) for details.
 
-Delete the `Guardfile` from your app. hanami-reloader no longer depends on guard or guard-puma, so if you added these to your `Gemfile` yourself, you can remove them too.
+Neither `hanami install` nor hanami-reloader changes your `Guardfile`, so you must make this change yourself.
+
+If your app uses Guard only for code reloading (with the `Guardfile` that Hanami generated), delete the `Guardfile`. hanami-reloader no longer depends on guard or guard-puma, so if your `Gemfile` lists these gems, remove them too.
+
+If your app also uses Guard for other tasks (such as with guard-rspec), keep your `Guardfile`, but remove the `guard "puma"` block and the `group :server` block around it. Keep `guard` in your `Gemfile`, and remove only `guard-puma`.
+
+`hanami server` no longer has a `--guardfile` option. If you use this option in your scripts or your `Procfile.dev`, remove it.
+
+### Review how you reach your dev server
+
+In development, `hanami server` (and so `hanami dev`) now listens on `localhost` only, rather than on all network interfaces. This keeps your app hidden from other machines on your network.
+
+If you run your app in Docker, a devcontainer or a VM, your browser on the host machine can't reach it anymore. To listen on all interfaces again, set the `HANAMI_HOST` env var to `0.0.0.0`, such as in your container's environment or your `.env.development`:
+
+```shell
+HANAMI_HOST=0.0.0.0
+```
+
+You can also pass `--host 0.0.0.0` to `hanami server`. See [Server](//guide/cli-commands/server#choosing-a-host) for details.
+
+The development error page is shown only to requests from your own machine. In Docker, a devcontainer or a VM, your browser's requests come from another address, so also allow that address with `Hanami::Webconsole::Middleware.allow_ip!`. See [Showing the error page in Docker or a VM](//guide/app/error-pages#showing-the-error-page-in-docker-or-a-vm).
 
 ### Review your response bodies
 
@@ -105,6 +125,23 @@ Hanami View now supports declaring a template's locals with a magic comment, suc
 To ignore these comments, set `config.renderer_options = {extract_fixed_locals: false}` in your view class.
 
 See [Declaring locals](//guide/views/templates-and-partials#declaring-locals) for details.
+
+### Review your partials
+
+Hanami View now looks for a partial in the directory of the template that renders it first, and in the root of your templates directory last. Previously, it looked in the root first.
+
+For example, if you have both `_form.html.erb` and `posts/_form.html.erb`, `render("form")` in `posts/show.html.erb` now renders `posts/_form.html.erb`. If you have partials with the same name in more than one directory, check that each template renders the one you expect.
+
+See [How partials are looked up](//guide/views/templates-and-partials#how-partials-are-looked-up) for details.
+
+### Review your HTML-safe strings
+
+> [!NOTE]
+> This is only relevant if your app loads Active Support, even through another gem.
+
+When Active Support is loaded, `String#html_safe` now uses Active Support's version. Your helpers and rendered output now return an `ActiveSupport::SafeBuffer` rather than a `Hanami::View::HTML::SafeString`. Unlike a `SafeString`, a `SafeBuffer` is not frozen, and it escapes any unsafe string that you append to it.
+
+If your code or tests check for `Hanami::View::HTML::SafeString`, check `html_safe?` instead.
 
 ### Review your resource routes
 
@@ -168,6 +205,41 @@ Also update your `.gitignore` to ignore the new files, by changing `db/*.sqlite`
 
 See [SQLite](//guide/database/configuration#sqlite) in the database configuration guide for the full list of pragmas and how to change them.
 
+### Review your slice database URLs
+
+> [!NOTE]
+> This is only relevant if your app has slices with their own database config.
+
+Slices now get their database URLs from their parent. Each of a slice's gateways finds its URL in this order:
+
+1. A `database_url` in the slice's own `config/providers/db.rb`
+2. The slice's own prefixed env vars, such as `MAIN__DATABASE_URL` or `MAIN__DATABASE_NAME`
+3. The `database_url` of the parent's gateway with the same name
+
+Slices no longer read unprefixed env vars such as `DATABASE_URL` themselves. They get these through their parent. So if your app configures a `database_url` in `config/providers/db.rb`, your slices now use that database, not the one in `DATABASE_URL`. To give a slice its own database, set its prefixed env var, such as `MAIN__DATABASE_URL`.
+
+A slice's own separate env vars now take precedence over `DATABASE_URL`. For example, if you set both `MAIN__DATABASE_NAME` and `DATABASE_URL`, the `main` slice now builds its URL from `MAIN__DATABASE_NAME`. A built URL needs a scheme, so set `DATABASE_SCHEME` (or `MAIN__DATABASE_SCHEME`). Otherwise, your slice raises an error when it starts.
+
+Slices with `config.db.configure_from_parent = false` still read the unprefixed env vars, as before.
+
+See [Slice configuration](//guide/database/configuration#slice-configuration) for details.
+
+### Review your test database names
+
+In the test env, Hanami now adds `_test` to the database URLs you configure with `database_url` in `config/providers/db.rb`, as it already did for URLs from env vars. For example, `postgres://localhost/bookshelf` becomes `postgres://localhost/bookshelf_test`.
+
+If you configure a `database_url` like this, check that your test database exists with its new name.
+
+### Review your database env vars
+
+Hanami can now build a database URL from separate env vars, such as `DATABASE_HOST` and `DATABASE_NAME`. If your environment already sets vars like these for other tools (as is common with Docker and some hosting platforms), check how Hanami now reads them:
+
+- A `database_url` that you configure in `config/providers/db.rb` takes precedence over all env vars.
+- Vars without a gateway suffix, such as `DATABASE_HOST`, create your default gateway only when you also set `DATABASE_SCHEME`.
+- A var with a gateway suffix, such as `DATABASE_NAME__ANALYTICS`, creates that gateway (here, `:analytics`). If Hanami finds no scheme for it, your app raises an error when it starts. Set `DATABASE_SCHEME` (or `DATABASE_SCHEME__ANALYTICS`), or rename the var.
+
+See [Building the URL from separate env vars](//guide/database/configuration#building-the-url-from-separate-env-vars) for details.
+
 ### Review your translation files
 
 Each slice's `i18n` component now loads only the translation files configured for that slice. It no longer loads the files in the global `I18n.load_path`.
@@ -205,6 +277,15 @@ Actions now respond with 400 Bad Request when a request's body or params cannot 
 - If your tests expect these errors to be raised, change them to expect a 400 response instead.
 - If you already handle `Hanami::Action::BodyParsingError` with `config.handle_exception`, your handler still runs. If it only returns a 400, you can remove it.
 - To respond your own way to query strings and form bodies that can't be parsed, handle the new `Hanami::Action::ParamsParsingError` too.
+- If you assign `config.handled_exceptions = {...}`, you replace the new defaults, and these errors become 500 responses again. Use `config.handle_exception` to add to the defaults instead:
+
+  ```ruby
+  # Before:
+  # config.handled_exceptions = {ROM::TupleCountMismatchError => 404}
+
+  # After:
+  config.handle_exception ROM::TupleCountMismatchError => 404
+  ```
 
 Params contracts now receive params with symbol keys rather than string keys.
 
@@ -235,6 +316,19 @@ See [Forms](//guide/helpers/forms) for details.
 When `config.render_errors` is on, such as in production, an invalid CSRF token now gives a 422 response, not a 500. Add a `public/422.html` page for these errors. Otherwise, the response has a plain text body.
 
 See [CSRF protection](//guide/actions/sessions#csrf-protection) for details.
+
+### Review your mailers
+
+> [!NOTE]
+> This is only relevant if your app uses hanami-mailer.
+
+Hanami Mailer now requires mail 2.9, and checks your messages more strictly:
+
+- **SMTP options:** mail 2.9 raises an `ArgumentError` if you combine `tls:` with `enable_starttls:` or `enable_starttls_auto:`. Choose one of these: `tls: true` for implicit TLS, or `enable_starttls_auto: true` for STARTTLS.
+- **Headers:** Line breaks in a header value (including the subject) raise a `Hanami::Mailer::InvalidHeaderError`. So do custom header names that aren't printable ASCII, or that contain a colon or a space. Hanami removes trailing line breaks from the subject for you. If you build a header from user input, remove any other line breaks first.
+- **Inline attachments:** Filenames with `<`, `>`, line breaks or non-ASCII characters raise an `ArgumentError`.
+
+See [Delivery](//guide/mailers/delivery), [Headers](//guide/mailers/headers) and [Attachments](//guide/mailers/attachments) for details.
 
 ### Update your Minitest support files
 
@@ -269,16 +363,7 @@ Then change your feature and request tests to inherit from these classes, such a
 Hanami's development error page no longer uses better_errors. hanami-webconsole now has its own error page, and no longer depends on the better_errors gem. Remove any code that refers to `BetterErrors`, and use these replacements instead:
 
 - In place of `BetterErrors.editor`, set the `HANAMI_EDITOR` env var. See [Opening files in your editor](//guide/app/error-pages#opening-files-in-your-editor).
-- In place of `BetterErrors::Middleware.allow_ip!`, call `Hanami::Webconsole::Middleware.allow_ip!`:
-
-  ```ruby
-  # config/app.rb
-
-  if Hanami.bundled?("hanami-webconsole")
-    require "hanami/webconsole"
-    Hanami::Webconsole::Middleware.allow_ip!("192.168.0.0/16")
-  end
-  ```
+- In place of `BetterErrors::Middleware.allow_ip!`, call `Hanami::Webconsole::Middleware.allow_ip!` in your app class. Hanami doesn't load hanami-webconsole until it builds your router, so you need to require it yourself first. See [Showing the error page in Docker or a VM](//guide/app/error-pages#showing-the-error-page-in-docker-or-a-vm) for an example.
 
 See [Error pages](//guide/app/error-pages) for details.
 
@@ -305,6 +390,7 @@ Then make these Hanami-specific changes:
 
 - `Hanami::CLI::SystemCall::Result#out` and `#err` are now `#stdout` and `#stderr`.
 - `Hanami::CLI::InteractiveSystemCall` is removed. Pass `stdout:` and `stderr:` to `Hanami::CLI::SystemCall#call` to write a command's output as it arrives.
+- `Hanami::CLI::Error` and its subclasses, such as `Hanami::CLI::FileAlreadyExistsError`, now inherit from `Dry::CLI::ExitError`. When you run a command from your terminal, these errors still print their message and exit with status 1. But if your tests call a command directly, they now get the error raised, rather than an exit. Change these tests to expect the error, such as with `raise_error(Hanami::CLI::FileAlreadyExistsError)`.
 
 ## Recommended changes
 
