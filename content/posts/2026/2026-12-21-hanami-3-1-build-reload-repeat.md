@@ -21,7 +21,7 @@ Hanami 3.1 has an all new error page for development:
 Every frame of the backtrace has its own interactive console. The page also shows you:
 
 - The full `cause` chain for your exception, along with `did_you_mean` suggestions and `error_highlight` carets.
-- Links to open each file in your editor, including VS Code, Cursor, Zed and Sublime Text. Set `HANAMI_EDITOR` to use your own editor.
+- Links to open each file in your editor, including VS Code, Cursor, Zed and Sublime Text. Set `HANAMI_EDITOR` to choose yours.
 - Search across the whole page, and a button to copy the entire error as Markdown, ready to paste into an issue.
 - Your app's routes when you hit a 404, along with a suggestion for the closest match: visit `/bookz/1` and it'll point you to `/books/:id`.
 
@@ -296,7 +296,7 @@ All up, Hanami 3.1 brings over 200 changes across our gems. Here are a few more 
 - Load your settings from [YAML files](/learn/hanami/v3.1/app/settings#yaml-settings-files): `config/settings/default.yml`, plus a file for each env, like `config/settings/production.yml`. Env vars still take precedence. (Thank you [Aaron Allen](https://github.com/aaronmallen)!)
 - Messages from your contracts and action params are now [translated](/learn/hanami/v3.1/i18n#translating-validation-messages), following your slice's translations and current locale. (Thank you [Philip Arndt](https://github.com/parndt)!)
 - [Partials are found](/learn/hanami/v3.1/views/templates-and-partials#how-partials-are-looked-up) closest first: `render "form"` from `books/edit.html.erb` now renders `books/_form.html.erb` before a shared `_form.html.erb`.
-- Errors raised while auto-rendering of views now go through your action's exception handling.
+- Errors raised while auto-rendering views now go through your action's exception handling.
 - `check_box` takes `multiple: true`, for choosing several values for one field, and date and time fields now format `Date` and `Time` values the way browsers expect.
 - Hanami View now defers to Active Support's `html_safe` rather than replacing it, so you can use it inside Rails apps, alongside gems built for Rails.
 - Action callbacks can be any object that responds to `#call`.
@@ -376,7 +376,7 @@ Work like this only happens with the support of our [sponsors](/sponsor). Thank 
 Thank you to our business sponsors:
 
 - **[Sidekiq](https://sidekiq.org)**, our Platinum sponsor.
-- **[Brandon Weaver](https://github.com/baweaver)** and **[FastRuby.io](https://www.fastruby.io)** our Gold sponsors.
+- **[Brandon Weaver](https://github.com/baweaver)** and **[FastRuby.io](https://www.fastruby.io)**, our Gold sponsors.
 - **[Honeybadger](https://www.honeybadger.io)**, **[AppSignal](https://www.appsignal.com)**, **[SerpApi](https://serpapi.com)** and **[thoughtbot](https://thoughtbot.com)**, our Silver sponsors.
 
 And thank you to all the individuals supporting Hanakai through [GitHub Sponsors](https://github.com/sponsors/hanami) and [Open Collective](https://opencollective.com/hanami). It means so much to have you with us.
