@@ -16,7 +16,10 @@ When something goes wrong, a **new error page** shows you why, and once you've f
 
 Hanami 3.1 has an all new error page for development:
 
-<!-- TK: screenshot of the new error page (light and dark?) -->
+<p>
+  <img src="/blog/assets/2026-12-21-hanami-3-1-build-reload-repeat/error-page-light.webp" alt="Hanami's new error page for a NoMethodError, “undefined method jion for an instance of Array”, with carets under the typo and a suggested fix: “Did you mean join?” Below are the backtrace, the source code around the error, the frame's local variables, and panels for the request and its headers" class="light-only">
+  <img src="/blog/assets/2026-12-21-hanami-3-1-build-reload-repeat/error-page-dark.webp" alt="Hanami's new error page for a NoMethodError, “undefined method jion for an instance of Array”, with carets under the typo and a suggested fix: “Did you mean join?” Below are the backtrace, the source code around the error, the frame's local variables, and panels for the request and its headers" class="dark-only">
+</p>
 
 Every frame of the backtrace has its own interactive console. The page also shows you:
 
@@ -40,7 +43,10 @@ Learn more in our [error pages guide][error-pages-guide].
 
 With this new error page, we're also introducing **diagnostics**. With a diagnostic, your app or gem can explain its own errors right on the error page, and even offer a fix you can run with one click.
 
-<!-- TK: screenshot of the MissingTable diagnostic, with its "Run migrations" button -->
+<p>
+  <img src="/blog/assets/2026-12-21-hanami-3-1-build-reload-repeat/diagnostic-light.webp" alt="The error page showing a diagnostic for a Sequel::Error: titled “Database table missing”, it explains that a migration may not have run yet, and offers a “Run migrations” button, or the command to run it yourself" class="light-only">
+  <img src="/blog/assets/2026-12-21-hanami-3-1-build-reload-repeat/diagnostic-dark.webp" alt="The error page showing a diagnostic for a Sequel::Error: titled “Database table missing”, it explains that a migration may not have run yet, and offers a “Run migrations” button, or the command to run it yourself" class="dark-only">
+</p>
 
 A diagnostic is a plain Ruby class:
 
@@ -50,7 +56,7 @@ A diagnostic is a plain Ruby class:
 module Bookshelf
   module Diagnostics
     class MissingTable
-      MESSAGES = /no such table|relation ".+" does not exist|Table '.+' doesn't exist/
+      MESSAGES = /probably doesn't exist|no such table|relation ".+" does not exist|Table '.+' doesn't exist/
 
       def initialize(exception, context)
         @exception = exception
@@ -81,7 +87,7 @@ end
 Register your diagnostic in `config/diagnostics.rb`:
 
 ```ruby
-Hanami::Diagnostics.register "Sequel::DatabaseError", Bookshelf::Diagnostics::MissingTable
+Hanami::Diagnostics.register "Sequel::Error", Bookshelf::Diagnostics::MissingTable
 ```
 
 If you maintain a gem, you can ship diagnostics too, using your gemspec metadata. Your users can then see your advice right next to the error.
@@ -113,7 +119,10 @@ Learn more in our [code reloading guide][reloading-guide].
 
 The `hanami` CLI is part of your development loop too, so we've given it some love. Every command now has colourful, tidy output, and `hanami new` shows you every file, every step and what to do next.
 
-<!-- TK: screenshot or recording of `hanami new` -->
+<p>
+  <img src="/blog/assets/2026-12-21-hanami-3-1-build-reload-repeat/hanami-new-light.webp" alt="The end of the output from hanami new: the last few files it created, a tick for each install step with how long it took, then “Your new Hanami app is ready!” and the commands to start your app" class="light-only">
+  <img src="/blog/assets/2026-12-21-hanami-3-1-build-reload-repeat/hanami-new-dark.webp" alt="The end of the output from hanami new: the last few files it created, a tick for each install step with how long it took, then “Your new Hanami app is ready!” and the commands to start your app" class="dark-only">
+</p>
 
 Output stays plain when piped, and respects `NO_COLOR`. See [command output][cli-output-guide] for more.
 
