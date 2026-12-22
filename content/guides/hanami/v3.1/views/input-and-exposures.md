@@ -40,7 +40,7 @@ end
 When called from an action, the books show view will now render:
 
 ```shell
-$ curl http://localhost:2300/books/1
+curl http://localhost:2300/books/1
 
 <html>
   <body>

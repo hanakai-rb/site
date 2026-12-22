@@ -18,7 +18,7 @@ Mailers render their bodies with [Hanami View](//guide/views), so their template
 Use the mailer generator to create a mailer and its templates:
 
 ```shell
-$ bundle exec hanami generate mailer welcome
+bundle exec hanami generate mailer welcome
 ```
 
 This creates three files:

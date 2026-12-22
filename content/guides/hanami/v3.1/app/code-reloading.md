@@ -43,7 +43,7 @@ Some files are read only once, when your app first loads, so a reload can't appl
 To start the server without code reloading, use the `--no-code-reloading` option:
 
 ```shell
-$ bundle exec hanami server --no-code-reloading
+bundle exec hanami server --no-code-reloading
 ```
 
 To turn off server reloading for good, remove hanami-reloader from your `Gemfile`.

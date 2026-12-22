@@ -39,7 +39,7 @@ end
 We can use Hanami's action generator to create this action:
 
 ```shell
-$ bundle exec hanami generate action home.index --skip-view --skip-route --skip-tests
+bundle exec hanami generate action home.index --skip-view --skip-route --skip-tests
 ```
 
 We can find this action in our `app` directory at `app/actions/home/index.rb`:
@@ -96,7 +96,7 @@ Now that we've created our first endpoint, let's start the development server an
 Run the following command to start the server:
 
 ```shell
-$ bin/hanami dev
+bin/hanami dev
 ```
 
 This starts Hanami's development server, which watches for file changes and automatically reloads your app as you work.
@@ -104,7 +104,7 @@ This starts Hanami's development server, which watches for file changes and auto
 Once the server is running, open a new terminal and use `curl` to test your endpoint:
 
 ```shell
-$ curl http://localhost:2300
+curl http://localhost:2300
 Welcome to Bookshelf
 ```
 
@@ -136,7 +136,7 @@ In this guide, we'll implement the index, show, and create actions. (The new and
 Now let's generate an action for the books index:
 
 ```shell
-$ bundle exec hanami generate action books.index --skip-view --skip-route --skip-tests
+bundle exec hanami generate action books.index --skip-view --skip-route --skip-tests
 ```
 
 Since we've already defined our routes using `resources`, we use the `--skip-route` flag to prevent the generator from adding a duplicate route.
@@ -168,7 +168,7 @@ end
 Test your books endpoint with curl:
 
 ```shell
-$ curl http://localhost:2300/books
+curl http://localhost:2300/books
 [{"title":"Test Driven Development"},{"title":"Practical Object-Oriented Design in Ruby"}]
 ```
 
@@ -183,7 +183,7 @@ Of course, returning a static list of books is not particularly useful. Let's ad
 To create a books table, we need to generate a migration:
 
 ```shell
-$ hanami generate migration create_books
+hanami generate migration create_books
 ```
 
 Edit the migration file to create a books table with title and author columns and a primary key:
@@ -205,13 +205,13 @@ end
 Migrate the development and test databases:
 
 ```shell
-$ bundle exec hanami db migrate
+bundle exec hanami db migrate
 ```
 
 Next, let's generate a relation to allow our app to interact with our books table. To generate a relation:
 
 ```shell
-$ bundle exec hanami generate relation books
+bundle exec hanami generate relation books
 ```
 
 This creates the following file at `app/relations/books.rb`:
@@ -235,7 +235,7 @@ Now we need to update our books index action to retrieve books from our database
 For this, we can generate a book repo:
 
 ```shell
-$ bundle exec hanami generate repo book
+bundle exec hanami generate repo book
 ```
 
 Repos serve as the interface to our persisted data from our domain layer. Let's edit the repo to add a method that returns all books ordered by title:
@@ -289,7 +289,7 @@ With our books table created and our app configured to read from it, let's add s
 Start Hanami's interactive console:
 
 ```shell
-$ bundle exec hanami console
+bundle exec hanami console
 ```
 
 Then create a few books:
@@ -304,7 +304,7 @@ bookshelf[development]> books_relation.insert(title: "The Pragmatic Programmer",
 Now test your endpoint with curl:
 
 ```shell
-$ curl http://localhost:2300/books
+curl http://localhost:2300/books
 [{"title":"Practical Object-Oriented Design in Ruby","author":"Sandi Metz"},{"title":"Test Driven Development","author":"Kent Beck"},{"title":"The Pragmatic Programmer","author":"Dave Thomas and Andy Hunt"}]
 ```
 
@@ -432,9 +432,9 @@ You can find more details on actions and parameter validation in the [Actions gu
 Test pagination with curl:
 
 ```shell
-$ curl http://localhost:2300/books?page=2
-$ curl http://localhost:2300/books?per_page=2
-$ curl http://localhost:2300/books?page=invalid
+curl http://localhost:2300/books?page=2
+curl http://localhost:2300/books?per_page=2
+curl http://localhost:2300/books?page=invalid
 {"errors":{"page":[{"text":"must be an integer","code":"int?","path":["page"],"input":"invalid"}]}}
 ```
 
@@ -456,7 +456,7 @@ This adds a route for showing individual books at `GET /books/:id`, which will i
 Now let's generate that action:
 
 ```shell
-$ bundle exec hanami generate action books.show --skip-view --skip-route --skip-tests
+bundle exec hanami generate action books.show --skip-view --skip-route --skip-tests
 ```
 
 To fetch a single book from our database, we can add a new method to our book repo:
@@ -550,9 +550,9 @@ With this in place, our `Books::Show` action can remain focused on the happy pat
 Test your show endpoint with curl:
 
 ```shell
-$ curl http://localhost:2300/books/1
+curl http://localhost:2300/books/1
 {"id":1,"title":"Test Driven Development","author":"Kent Beck"}
-$ curl http://localhost:2300/books/999
+curl http://localhost:2300/books/999
 {"error":"not_found"}
 ```
 
@@ -575,7 +575,7 @@ This adds a route for creating books at `POST /books`, which will invoke the `"b
 Now let's generate that action:
 
 ```shell
-$ bundle exec hanami generate action books.create --skip-view --skip-route --skip-tests
+bundle exec hanami generate action books.create --skip-view --skip-route --skip-tests
 ```
 
 This generates an action at `app/actions/books/create.rb`:
@@ -660,7 +660,7 @@ In addition to validating title and author are present, the `params` block in th
 Test your create endpoint with curl:
 
 ```shell
-$ curl -X POST http://localhost:2300/books \
+curl -X POST http://localhost:2300/books \
   -H "Content-Type: application/json" \
   -d '{"book":{"title":"Refactoring","author":"Martin Fowler"}}'
 {"id":4,"title":"Refactoring","author":"Martin Fowler"}
@@ -669,7 +669,7 @@ $ curl -X POST http://localhost:2300/books \
 Try creating a book with missing data to see the validation errors:
 
 ```shell
-$ curl -X POST http://localhost:2300/books \
+curl -X POST http://localhost:2300/books \
   -H "Content-Type: application/json" \
   -d '{"book":{"title":""}}'
 {"title":[{"text":"must be filled","code":"filled?","path":["book","title"],"input":""}],"author":[{"text":"is missing","code":"required","path":["book","author"]}]}

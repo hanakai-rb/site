@@ -32,7 +32,7 @@ Hanami mounts a thin default middleware stack. Additional middleware can be moun
 Use the `hanami middleware` command to inspect the Rack middleware stack.
 
 ```shell
-$ bundle exec hanami middleware
+bundle exec hanami middleware
 
 /    Dry::Monitor::Rack::Middleware (instance)
 ```
@@ -52,7 +52,7 @@ end
 ```
 
 ```shell
-$ bundle exec hanami middleware
+bundle exec hanami middleware
 
 /    Dry::Monitor::Rack::Middleware (instance)
 /    Rack::Auth::Basic
@@ -72,7 +72,7 @@ end
 ```
 
 ```shell
-$  bundle exec hanami middleware
+bundle exec hanami middleware
 
 /    Dry::Monitor::Rack::Middleware (instance)
 /    Rack::Auth::Basic
@@ -94,7 +94,7 @@ end
 ```
 
 ```shell
-$  bundle exec hanami middleware
+bundle exec hanami middleware
 
 /    Dry::Monitor::Rack::Middleware (instance)
 /    Rack::ShowStatus
@@ -149,7 +149,7 @@ end
 ```
 
 ```shell
-$ bundle exec hanami middleware
+bundle exec hanami middleware
 
 /              Dry::Monitor::Rack::Middleware (instance)
 /              Rack::Runtime

@@ -26,7 +26,7 @@ In addition to helpers, templates and partials, features like exposures, parts a
 A typical Hanami view has a view class and a template. Both are created for you when you generate an action:
 
 ```shell
-$ bundle exec hanami generate action home.show
+bundle exec hanami generate action home.show
 
   update  config/routes.rb
   create  app/actions/home/show.rb
@@ -37,7 +37,7 @@ $ bundle exec hanami generate action home.show
 You can also generate a view independently of an action. This is useful for standalone views that render emails, instant messages or other background rendered content:
 
 ```shell
-$ bundle exec hanami generate view emails.welcome
+bundle exec hanami generate view emails.welcome
 
   create  app/views/emails/welcome.rb
   create  app/templates/emails/welcome.html.erb
