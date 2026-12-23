@@ -4,7 +4,7 @@ module Site
   module Content
     DEFAULT_GUIDE_VERSIONS = {
       "dry" => nil,
-      "hanami" => "v3.0",
+      "hanami" => "v3.1",
       "rom" => "v5.0"
     }.freeze
 
