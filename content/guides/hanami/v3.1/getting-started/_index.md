@@ -34,7 +34,7 @@ Ideally, you already have some familiarity with web apps and the [Ruby language]
 To create a Hanami app, you will need Ruby 3.1 or greater. Check your ruby version:
 
 ```shell
-$ ruby --version
+ruby --version
 ```
 
 If you need to install or upgrade Ruby, follow the instructions on [ruby-lang.org](https://www.ruby-lang.org/en/documentation/installation/).
@@ -42,7 +42,7 @@ If you need to install or upgrade Ruby, follow the instructions on [ruby-lang.or
 You also need Node.js installed, for front end assets. To confirm this, check that `npm` is available:
 
 ```shell
-$ npm --version
+npm --version
 ```
 
 If you need to install or upgrade Node.js, follow the instructions on [nodejs.org](https://nodejs.org/en/download).
@@ -52,7 +52,7 @@ If you need to install or upgrade Node.js, follow the instructions on [nodejs.or
 In order to create a Hanami app, first install the hanami gem:
 
 ```shell
-$ gem install hanami
+gem install hanami
 ```
 
 ### Using the app generator
@@ -62,14 +62,14 @@ Hanami provides a `hanami new` command for generating a new app.
 Let's use it to create a new app for managing books called **bookshelf**:
 
 ```shell
-$ hanami new bookshelf
+hanami new bookshelf
 ```
 
 Running this command has created a new `bookshelf` directory in our current location. Here's what it contains:
 
 ```shell
-$ cd bookshelf
-$ tree --gitignore --filesfirst .
+cd bookshelf
+tree --gitignore --filesfirst .
 .
 ├── config.ru
 ├── Gemfile
@@ -167,7 +167,7 @@ We'll see this structure in more detail as this guide progresses.
 For now let's get our new app running. In the bookshelf directory, run:
 
 ```shell
-$ bundle exec hanami dev
+bundle exec hanami dev
 ```
 
 If all has gone well, you should see output similar to:
@@ -192,7 +192,7 @@ If all has gone well, you should see output similar to:
 Visit your app in the browser at [http://localhost:2300](http://localhost:2300)
 
 ```shell
-$ open http://localhost:2300
+open http://localhost:2300
 ```
 
 You should see the Hanami welcome screen. We're delighted to have you here!

@@ -22,7 +22,7 @@ Each frame in the backtrace has a link to open its file in your editor. To choos
 - `txmt` (or `textmate`, `tm`, `mate`)
 
 ```shell
-$ HANAMI_EDITOR=zed bundle exec hanami server
+HANAMI_EDITOR=zed bundle exec hanami server
 ```
 
 Without `HANAMI_EDITOR`, Hanami looks for one of these editors in your `VISUAL` or `EDITOR` environment variables (so `EDITOR="code -w"` gives VS Code). Otherwise, it links to VS Code.

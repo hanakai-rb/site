@@ -34,7 +34,7 @@ In this example, `action` is an instance of `Bookshelf::Actions::Books::Index`. 
 To test your action, run `bundle exec rspec` with the path to your action's test file:
 
 ```shell
-$ bundle exec rspec spec/actions/books/index_spec.rb
+bundle exec rspec spec/actions/books/index_spec.rb
 ```
 
 When you run the tests for a single action, Hanami will load only the smallest set of files required to run the test. The action's dependencies and any related app code is loaded on demand, which makes it very fast to run and re-run individual tests as part of your development flow.
@@ -42,7 +42,7 @@ When you run the tests for a single action, Hanami will load only the smallest s
 Your action tests will also be included when you run the whole test suite:
 
 ```shell
-$ bundle exec rspec
+bundle exec rspec
 ```
 
 ## Providing params and headers

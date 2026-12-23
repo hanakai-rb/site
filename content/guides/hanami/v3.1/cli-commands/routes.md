@@ -7,7 +7,7 @@ title: Routes
 Displays your application's routes.
 
 ```shell
-$ bundle exec hanami routes
+bundle exec hanami routes
 
 GET     /                             home.index                    as :root
 GET     /books                        books.index
@@ -18,7 +18,7 @@ POST    /books                        books.create
 By default, routes are displayed in "human friendly" format. Routes can be inspected in csv format via the format option:
 
 ```shell
-$ bundle exec hanami routes --format=csv
+bundle exec hanami routes --format=csv
 
 METHOD,PATH,TO,AS,CONSTRAINTS
 GET,/,home.index,:root,""

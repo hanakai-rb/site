@@ -7,7 +7,7 @@ title: DB
 Hanami provides commands to manage all aspects of your database’s lifecycle. List all the commands with the `--help` option.
 
 ```shell
-$ bundle exec hanami db --help
+bundle exec hanami db --help
 
 Commands:
   hanami db create                                  # Create databases
@@ -39,7 +39,7 @@ Runs migrations to apply changes to the app's databases.
 To migrate to a specific version (forwards or backwards), provide the `--target` option, along with the timestamp of the target migration.
 
 ```shell
-$ bundle exec hanami db migrate --target=20241009134756
+bundle exec hanami db migrate --target=20241009134756
 ```
 
 To migrate to the beginning, provide `--target=0`.
@@ -70,13 +70,13 @@ Call `rollback` on its own to roll back the most recent migration.
 Give a number of steps to roll back the n most recent migrations:
 
 ```
-$ bundle exec hanami db rollback 2
+bundle exec hanami db rollback 2
 ```
 
 Specify `--target` to roll back to a specific migration version:
 
 ```
-$ bundle exec hanami db rollback --target=20241009134756
+bundle exec hanami db rollback --target=20241009134756
 ```
 
 By default, rolling back will also generate a structure dump file. To skip this, provide the `--no-dump` flag.

@@ -200,7 +200,7 @@ Via all the methods below, your app or slice _can only access its own assets_, t
 You can reference your assets directly via the assets component, the object registered as `"assets"` within your app or slice container.
 
 ```ruby
-$ bundle exec hanami console
+bundle exec hanami console
 
 bookshelf[development]> Hanami.app["assets"]["app.js"]
 # => #<Hanami::Assets::Asset:0x0000000121882918
