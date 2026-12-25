@@ -63,3 +63,15 @@ If you unlist every version of a guide, that guide does not show in the org's gu
 #### Unversioned guides
 
 Guides with no version folders (such as `content/guides/dry/getting-started/`) cannot be unlisted.
+
+## Site kit
+
+Other sites on hanakai.org (currently, the API docs at `/api/`) reuse the site's header, footer and design. The site makes these available via a _site kit_, published to the `site-kit` branch of this repo via CI.
+
+To build the kit in `tmp/site-kit/`, run:
+
+```shell
+$ bin/build-site-kit
+```
+
+The kit includes the layout partials and the JS views, so a change to these can affect the other sites. See [docs/site-kit.md](docs/site-kit.md) for what the kit contains, how it is published, and what to check when you change it.
