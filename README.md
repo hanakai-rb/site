@@ -66,7 +66,7 @@ Guides with no version folders (such as `content/guides/dry/getting-started/`) c
 
 ## Site kit
 
-Other sites on hanakai.org (currently, the API docs at `/api/`) reuse the site's header, footer and design. The site makes these available via a _site kit_, published to the `site-kit` branch of this repo via CI.
+Other sites on hanakai.org (currently, the API docs at `/api`) reuse the site's header, footer and design. The site makes these available via a _site kit_, published to the `site-kit` branch of this repo via CI.
 
 To build the kit in `tmp/site-kit/`, run:
 
@@ -75,3 +75,7 @@ $ bin/build-site-kit
 ```
 
 The kit includes the layout partials and the JS views, so a change to these can affect the other sites. See [docs/site-kit.md](docs/site-kit.md) for what the kit contains, how it is published, and what to check when you change it.
+
+## API docs
+
+The [API docs](https://github.com/hanakai-rb/api-docs) run on a second Netlify site, [hanakai-api.netlify.app](https://hanakai-api.netlify.app). This site proxies `/api` to that site (see `Content::GenerateRedirects` and the `api_docs_origin` setting). The docs site sends its own headers and 404 page for these paths.
