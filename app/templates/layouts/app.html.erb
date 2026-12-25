@@ -40,19 +40,7 @@
 
     <%= stylesheet_tag "app" %>
 
-    <script>
-      (function () {
-        var stored = localStorage.getItem("hk-color-scheme");
-        var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-        var isDark = stored === "dark" || (!stored && prefersDark);
-        // Always set a class to resolve dark mode
-        document.documentElement.classList.toggle("dark", isDark);
-        // Position the theme switcher indicator before first paint to avoid flicker.
-        document.documentElement.dataset.themePref = stored === "light" || stored === "dark" ? stored : "system";
-        // Apply .mac class to appropriate browsers
-        document.documentElement.classList.toggle("mac", /\bmac/i.test(navigator.userAgent));
-      })();
-    </script>
+    <%= render "layouts/theme_script" %>
 
     <%= raw content_for(:meta) %> <%# herb:disable erb-no-unsafe-raw %>
     <%= javascript_tag "app", async: true, type: "module" %>
@@ -84,22 +72,7 @@
     <%= render "footer/base" %>
     <%= render "search/search_modal" %>
 
-    <%#
-      Run replaceWithTemplate synchronously before first paint to avoid a FOUC.
-      The body of the function below is a literal copy of replaceWithTemplateViewFn
-      in app/assets/js/views/replace-with-template.ts, which is loaded async and
-      would otherwise run after the page has painted. Keep the two in sync.
-    %>
-
-    <script>
-      document.querySelectorAll("[data-defo-replace-with-template]").forEach((node) => {
-        const template = Array.from(node.children).find((c) => c instanceof HTMLTemplateElement);
-        if (!(template instanceof HTMLTemplateElement)) return;
-        const replacement = template.content.firstElementChild;
-        if (!replacement) return;
-        node.replaceChildren(replacement.cloneNode(true));
-      });
-    </script>
+    <%= render "layouts/replace_with_template_script" %>
 
     <% if tinylytics_site_id %>
       <script

@@ -12,8 +12,9 @@
    half = wavelength / 2.0
    three_quarter = wavelength * 0.75
 
-   # Generate unique ID for this instance
-   pattern_id = "wiggle-#{SecureRandom.hex(4)}" %>
+   # An ID that is unique on the page (the partial renders many times on some pages), and the same
+   # on each build of the page
+   pattern_id = next_dom_id("wiggle") %>
 
 <div class="<%= class_name %>" style="height: <%= height %>px;">
   <svg preserveAspectRatio="none" class="block w-full h-full">
