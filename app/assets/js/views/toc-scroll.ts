@@ -6,8 +6,9 @@ type Props = {
   anchorContainerSelector?: string;
   indicatorSelector?: string;
   linkSelector?: string;
-  // Optional: selector for a scrollable element whose vertical scroll
-  // offset should be subtracted from the indicator's Y position
+  // Optional: selector for the scrollable element that holds the links. The indicator moves with
+  // this element's scroll offset. When the list of links is taller than the element, the element
+  // scrolls in step with the page, to keep the active link in view.
   scrollReferenceSelector?: string;
 };
 
@@ -55,8 +56,59 @@ export const tocScrollViewFn: ViewFn<Props> = (
   const xOffset = 11;
   const xOffsetDepth = 0;
 
+  // The indicator sits outside the scroll reference element, so it does not scroll with the links.
+  // We move it by the element's scroll offset with the `translate` property, and we move it to the
+  // active link with the `transform` property. Only `transform` has a transition. So the indicator
+  // glides from one link to the next, and it stays next to its link at every moment while the
+  // links scroll.
+  //
+  // The scale in `transform` hides and shows the indicator. A class hides the indicator before
+  // this code runs. Here we hide it with `transform` in place of the class, with no transition.
+  indicator.style.transitionProperty = "none";
+  indicator.style.transform = "scale(0)";
+  indicator.style.scale = "1";
+  // Reading a layout value makes the browser apply the styles above before the transition is
+  // turned on.
+  void indicator.offsetWidth;
+  indicator.style.transitionProperty = "transform";
+  const syncIndicatorToScroll = () => {
+    indicator.style.translate = `0 ${-(scrollReferenceEl?.scrollTop ?? 0)}px`;
+  };
+
+  // Scroll the scroll reference element in step with the page, when the list of links is taller
+  // than the element. See `scrollTopToFollow`.
+  const followPage = () => {
+    // Do nothing when the element is hidden.
+    if (!scrollReferenceEl || scrollReferenceEl.clientHeight === 0) return;
+
+    const threshold = window.innerHeight * WINDOW_THRESHOLD_PERCENTAGE;
+    const top = scrollTopToFollow({
+      stops: anchors.map((anchor) => ({
+        distance: anchor.getBoundingClientRect().top - threshold,
+        linkTop: anchorToLinkMap.get(anchor)![0].offsetTop,
+      })),
+      remaining: document.documentElement.scrollHeight - window.innerHeight - window.scrollY,
+      maxScrollTop: scrollReferenceEl.scrollHeight - scrollReferenceEl.clientHeight,
+    });
+    if (top === undefined) return;
+
+    scrollReferenceEl.scrollTop = top;
+    syncIndicatorToScroll();
+  };
+
+  // Run `followPage` at most once for each frame.
+  let followFrame: number | undefined;
+  const onFollowScroll = () => {
+    followFrame ??= requestAnimationFrame(() => {
+      followFrame = undefined;
+      followPage();
+    });
+  };
+
   const onChangeAnchor = (activeAnchor: HTMLElement | undefined) => {
     requestAnimationFrame(() => {
+      const wasHidden = indicatorPosition.scale === 0;
+
       // Remove active class from all links
       links.forEach((node) => node.classList.remove(...activeClasses));
 
@@ -82,10 +134,23 @@ export const tocScrollViewFn: ViewFn<Props> = (
       const circumference = 2 * Math.PI * indicator.offsetWidth;
       const distance = Math.abs(indicatorPosition.initialY - indicatorPosition.y);
       const rotationInDegrees = (distance / circumference) * 360;
+      const transformWithScale = (scale: number) =>
+        `translate(${indicatorPosition.x}px, ${indicatorPosition.y}px) rotate(${rotationInDegrees}deg) scale(${scale})`;
+
+      // When the indicator is hidden, put it next to the link with no transition, at a scale of
+      // zero. It then grows in place. Without this step it would travel to the link from where it
+      // was before, for example from the top of the list when the page loads at a heading.
+      if (wasHidden && indicatorPosition.scale > 0) {
+        indicator.style.transitionProperty = "none";
+        indicator.style.transform = transformWithScale(0);
+        // Reading a layout value makes the browser apply the styles above before the transition
+        // is turned back on.
+        void indicator.offsetWidth;
+        indicator.style.transitionProperty = "transform";
+      }
+
       // Apply the transform
-      const scrollYOffset = scrollReferenceEl?.scrollTop ?? 0;
-      indicator.style.transform = `translate(${indicatorPosition.x}px, ${indicatorPosition.y - scrollYOffset}px) rotate(${rotationInDegrees}deg) scale(${indicatorPosition.scale})`;
-      indicator.style.scale = indicatorPosition.scale.toString();
+      indicator.style.transform = transformWithScale(indicatorPosition.scale);
     });
   };
 
@@ -127,20 +192,31 @@ export const tocScrollViewFn: ViewFn<Props> = (
   links.forEach((link) => link.addEventListener("click", onLinkClick));
 
   window.addEventListener("scroll", onScroll);
-  // If we have a scroll reference element, also listen to its scroll events
+  window.addEventListener("scroll", onFollowScroll, { passive: true });
+  window.addEventListener("resize", onFollowScroll);
+  // The reader can scroll the list of links too. Keep the indicator next to its link.
   if (scrollReferenceEl) {
-    scrollReferenceEl.addEventListener("scroll", onScroll);
+    scrollReferenceEl.addEventListener("scroll", syncIndicatorToScroll, { passive: true });
   }
 
   // Run immediately so the correct anchor is highlighted on page load
   rawScrollFn();
+  followPage();
+  syncIndicatorToScroll();
 
   return {
     destroy: () => {
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", onFollowScroll);
+      window.removeEventListener("resize", onFollowScroll);
+      if (followFrame !== undefined) cancelAnimationFrame(followFrame);
       if (scrollReferenceEl) {
-        scrollReferenceEl.removeEventListener("scroll", onScroll);
+        scrollReferenceEl.removeEventListener("scroll", syncIndicatorToScroll);
       }
+      indicator.style.transitionProperty = "";
+      indicator.style.translate = "";
+      indicator.style.transform = "";
+      indicator.style.scale = "";
       links.forEach((link) => {
         link.removeEventListener("click", onLinkClick);
         link.classList.remove(...activeClasses);
@@ -229,6 +305,71 @@ export function findClosestIndex(arr: number[], target: number) {
       return closestIndex;
     }
   }, 0);
+}
+
+/**
+ * scrollTopToFollow
+ * Find the scroll position for a scrolling element that holds a list of links, so that the list
+ * scrolls in step with the page. Returns undefined when the list fits in the element.
+ *
+ * Each stop is a heading on the page and its link in the list. When a heading is at the place in
+ * the window where its link becomes active, the element's position is in proportion to how far
+ * down the list the link is: the top for the first link, and the bottom for the last link. When
+ * the page is between two headings, the position is between the positions for those headings, in
+ * proportion. So the list moves a little for each small scroll of the page, and the active link
+ * moves steadily from the top of the element to the bottom.
+ *
+ * The last headings on a page often cannot reach that place in the window, because the page ends
+ * first. The element reaches the bottom when the page reaches its end.
+ * @example
+ * // The page is half way between two headings.
+ * scrollTopToFollow({
+ *   stops: [
+ *     { distance: -200, linkTop: 0 },
+ *     { distance: 200, linkTop: 100 },
+ *   ],
+ *   remaining: 1000,
+ *   maxScrollTop: 50,
+ * })
+ * // -> 25
+ */
+export function scrollTopToFollow({
+  stops,
+  remaining,
+  maxScrollTop,
+}: {
+  // One for each heading, in page order. `distance` is how far (in px) the page must scroll down
+  // to bring the heading to the place where its link becomes active. It is negative when the
+  // heading is past that place. `linkTop` is the top of the heading's link in the list.
+  stops: { distance: number; linkTop: number }[];
+  // How far (in px) the page can still scroll down.
+  remaining: number;
+  // The furthest the element can scroll: its `scrollHeight` less its `clientHeight`.
+  maxScrollTop: number;
+}) {
+  const first = stops[0];
+  const last = stops[stops.length - 1];
+  if (!first || !last || maxScrollTop <= 0 || last.linkTop <= first.linkTop) return undefined;
+
+  // The headings the page can reach, then the end of the page, which stands for the last link.
+  const points = [...stops.filter((stop) => stop.distance < remaining), { distance: remaining, linkTop: last.linkTop }];
+
+  // Find the place in the list that matches the page's position.
+  let linkTop = first.linkTop;
+  for (const [index, point] of points.entries()) {
+    if (point.distance > 0) {
+      const previous = points[index - 1];
+      if (previous) {
+        const progress = -previous.distance / (point.distance - previous.distance);
+        linkTop = previous.linkTop + (point.linkTop - previous.linkTop) * progress;
+      }
+      break;
+    }
+    linkTop = point.linkTop;
+  }
+
+  const progress = (linkTop - first.linkTop) / (last.linkTop - first.linkTop);
+  return Math.min(1, Math.max(0, progress)) * maxScrollTop;
 }
 
 // How much of the window to offset the scroll-comparison value by
