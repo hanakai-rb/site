@@ -165,6 +165,80 @@ jobs:
         with:
           message: "❇️ **Deploy preview:** ${{ steps.deploy.outputs.deploy_url }}"
 
+  # The site kit is built and published in two jobs (see docs/site-kit.md). This job installs and
+  # runs npm packages and gems, so it must keep the read-only token. The daily run publishes any
+  # kit that a push missed, such as when GitHub cancels a waiting publish job, or when the
+  # footer's year changes.
+  site-kit-build:
+    name: Build site kit
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
+        with:
+          ruby-version: "3.4.12"
+          bundler-cache: true
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        name: Setup Node
+        with:
+          node-version: "22.15.0"
+          cache: npm
+      - run: npm ci
+
+      - name: Build the kit
+        run: bin/build-site-kit
+
+      - name: Upload the kit
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: site-kit
+          path: tmp/site-kit/
+          if-no-files-found: error
+          retention-days: 1
+
+  # This job has the write token, so it must not install or run npm packages or gems.
+  site-kit-publish:
+    name: Publish site kit
+    needs: [lint, test-js, build, site-kit-build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: site-kit
+      cancel-in-progress: false
+
+    steps:
+      # bin/publish-site-kit needs the full history to tell whether the kit on the branch is from a
+      # newer site commit.
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Download the kit
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: site-kit
+          path: tmp/site-kit/
+
+      - name: Publish the kit
+        run: bin/publish-site-kit tmp/site-kit origin
+        env:
+          SITE_KIT_PUBLISH_TOKEN: ${{ github.token }}
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+
   workflow-keepalive:
     if: github.event_name == 'schedule'
     runs-on: ubuntu-latest

@@ -1,0 +1,16 @@
+#!/usr/bin/env sh
+
+# Builds the site kit for other sites on hanakai.org, such as the API docs (see
+# docs/site-kit.md), in tmp/site-kit/, without the full static build.
+#
+# CI then publishes it on the site-kit branch with bin/publish-site-kit.
+
+set -eu
+
+export SITE_STATIC_BUILD=true
+export HANAMI_ENV=production
+
+# The kit's JS is the compiled bundle in public/assets/.
+bundle exec hanami assets compile
+
+bundle exec rake site_kit:build
