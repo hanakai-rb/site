@@ -5,6 +5,24 @@ require "front_matter_parser"
 module Site
   module Content
     class PageCollection
+      # Returns the collection for the given root and base URL path.
+      #
+      # During a static build, this returns the same collection each time. Each collection keeps the
+      # pages it has built, so every Markdown file is read and parsed once per process. This saves
+      # a lot of work, because every guide page renders a nav that lists every page of every guide
+      # in the same org and version.
+      #
+      # Outside a static build, this returns a new collection each time, so that content edits show
+      # up on the next request.
+      #
+      # The build scripts in bin/ set the SITE_STATIC_BUILD environment variable.
+      def self.for(root:, base_url_path:)
+        return new(root:, base_url_path:) unless ENV["SITE_STATIC_BUILD"]
+
+        @collections ||= {}
+        @collections[base_url_path] ||= new(root:, base_url_path:)
+      end
+
       attr_reader :root
       attr_reader :base_url_path
 
