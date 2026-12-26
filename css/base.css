@@ -1,0 +1,30 @@
+:root {
+  /*
+   * Initial guess for the site nav height (with the announcement banner shown).
+   * The dismissible-banner inline script overrides this to 51px when the
+   * banner has been dismissed. JS (size-to-var) then refines the value to the
+   * exact measurement once it runs. Setting a close-enough initial value
+   * prevents a visible jump in any sticky element that depends on it.
+   */
+  --hk-nav-height: 123px;
+  --hk-mobile-page-nav-height: 41px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+button {
+  touch-action: manipulation;
+}
+
+.font-mono.text-xs {
+  font-size: 0.8rem;
+}
+
+.emoji-logo {
+  display: inline-block;
+  vertical-align: -0.1em;
+}

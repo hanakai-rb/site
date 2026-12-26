@@ -1,0 +1,84 @@
+@font-face {
+  font-family: "Maple Mono NL";
+  src: url("../fonts/maple-mono/maple-mono-nl-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Maple Mono NL";
+  src: url("../fonts/maple-mono/maple-mono-nl-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Maple Mono NL";
+  src: url("../fonts/maple-mono/maple-mono-nl-semibold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Maple Mono NL";
+  src: url("../fonts/maple-mono/maple-mono-nl-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Faire Sprig Sans";
+  src: url("../fonts/faire-sprig-sans/faire-sprigsans-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Faire Sprig Sans";
+  src: url("../fonts/faire-sprig-sans/faire-sprigsans-regularitalic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Faire Sprig Sans";
+  src: url("../fonts/faire-sprig-sans/faire-sprigsans-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Faire Sprig Sans";
+  src: url("../fonts/faire-sprig-sans/faire-sprigsans-bolditalic.woff2") format("woff2");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Faire Sprig Sans";
+  src: url("../fonts/faire-sprig-sans/faire-sprigsans-black.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Faire Sprig Sans";
+  src: url("../fonts/faire-sprig-sans/faire-sprigsans-blackitalic.woff2") format("woff2");
+  font-weight: 800;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* Metric-matched fallback to prevent layout shift while the webfont loads.
+   Wraps Arial (universally available) and overrides its line metrics to match
+   Faire Sprig Sans Regular's. When the real font loads, paragraphs don't
+   reflow. Values computed from the woff2's OS/2 + head tables against Arial's
+   reference metrics (unitsPerEm 2048, xAvgCharWidth 904). */
+@font-face {
+  font-family: "Faire Sprig Sans Fallback";
+  src: local("Arial");
+  size-adjust: 132.09%;
+  ascent-override: 74.95%;
+  descent-override: 19.68%;
+  line-gap-override: 0%;
+}

@@ -1,0 +1,52 @@
+{
+  "format": 1,
+  "tailwind_build_lines": {
+    "css/tailwind.css": [
+      "@import \"tailwindcss\";",
+      "@source \"../../templates\";"
+    ]
+  },
+  "files": [
+    "css/animated-logos.css",
+    "css/app.css",
+    "css/base.css",
+    "css/community.css",
+    "css/content.css",
+    "css/fonts.css",
+    "css/nav.css",
+    "css/pagefind-search.css",
+    "css/scrollbar.css",
+    "css/scrolling-panel.css",
+    "css/squiggle.css",
+    "css/tailwind.css",
+    "css/theme.css",
+    "fonts/faire-sprig-sans/faire-sprigsans-black.woff2",
+    "fonts/faire-sprig-sans/faire-sprigsans-blackitalic.woff2",
+    "fonts/faire-sprig-sans/faire-sprigsans-bold.woff2",
+    "fonts/faire-sprig-sans/faire-sprigsans-bolditalic.woff2",
+    "fonts/faire-sprig-sans/faire-sprigsans-regular.woff2",
+    "fonts/faire-sprig-sans/faire-sprigsans-regularitalic.woff2",
+    "fonts/maple-mono/maple-mono-nl-bold.woff2",
+    "fonts/maple-mono/maple-mono-nl-italic.woff2",
+    "fonts/maple-mono/maple-mono-nl-regular.woff2",
+    "fonts/maple-mono/maple-mono-nl-semibold.woff2",
+    "footer.html",
+    "header.html",
+    "js/app-EVRSXLAB.js.map",
+    "js/app.js",
+    "js/chunk-55T5H7UK.js",
+    "js/chunk-55T5H7UK.js.map",
+    "js/chunk-HYZAUCCO.js",
+    "js/chunk-HYZAUCCO.js.map",
+    "js/foresight-OW7VDIBO.js",
+    "js/foresight-OW7VDIBO.js.map",
+    "js/pagefind-search-JYQY3EIZ.js",
+    "js/pagefind-search-JYQY3EIZ.js.map",
+    "logos/dry.svg",
+    "logos/hanakai.svg",
+    "logos/hanami.svg",
+    "logos/rom.svg",
+    "projects.yml",
+    "scripts.html"
+  ]
+}
