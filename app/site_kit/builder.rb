@@ -91,6 +91,7 @@ module Site
       def write_logos(dir)
         LOGOS.each do |name|
           write(dir.join("logos/#{name}.svg"), logo_view.call(name:))
+          write(dir.join("logos/#{name}-animated.svg"), logo_view.call(name:, animated: true))
         end
       end
 

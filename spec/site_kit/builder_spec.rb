@@ -67,7 +67,8 @@ RSpec.describe Site::SiteKit::Builder do
       "js/app.js", "js/chunk-BBBB2222.js", "js/lazy-CCCC3333.js",
       "js/app-AAAA1111.js.map", "js/lazy-CCCC3333.js.map",
       "fonts/faire-sprig-sans/faire-sprigsans-regular.woff2", "fonts/maple-mono/maple-mono-nl-regular.woff2",
-      "logos/hanakai.svg", "logos/hanami.svg", "logos/dry.svg", "logos/rom.svg"
+      "logos/hanakai.svg", "logos/hanami.svg", "logos/dry.svg", "logos/rom.svg",
+      "logos/hanakai-animated.svg", "logos/hanami-animated.svg", "logos/dry-animated.svg", "logos/rom-animated.svg"
     )
   end
 
@@ -155,6 +156,18 @@ RSpec.describe Site::SiteKit::Builder do
         expect(svg).to start_with("<svg")
         expect(svg).to include('xmlns="http://www.w3.org/2000/svg"')
         expect(svg).not_to include("data-defo")
+      end
+    end
+
+    it "renders each animated logo as an SVG that plays from the heading around it" do
+      build
+
+      %w[hanakai hanami dry rom].each do |name|
+        svg = read("logos/#{name}-animated.svg")
+
+        expect(svg).to start_with("<svg")
+        expect(svg).to include('class="anim-logo ')
+        expect(svg).to include('data-defo-anim-logo-tap="{&quot;triggerSelector&quot;:&quot;.hk-project-heading&quot;}"')
       end
     end
   end
