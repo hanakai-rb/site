@@ -51,9 +51,14 @@ end
 
 UserSchema = Dry::Schema.Params do
   # expands to: `str? & min_size?(10)`
-  required(:login_time).value(StrippedString, min_size: 10)
+  required(:username).value(Types::StrippedString, min_size: 10)
 end
+
+UserSchema.call(username: "  alice_example  ").to_h # => {username: "alice_example"}
+UserSchema.call(username: "  alice     ").success? # => false
 ```
+
+The constructor strips surrounding whitespace before `min_size?` checks the length. Padding a short username with spaces does not make it valid.
 
 This includes types that you combine with `|` (sum types) and `&` (intersection types). An intersection type requires the value to match both sides:
 
