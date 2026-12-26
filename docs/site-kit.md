@@ -35,7 +35,9 @@ $ git -C site-kit log -p
 - `css/*.css` are the CSS sources from `app/assets/css/`, unchanged.
 - `js/*` is the compiled JS bundle. The entry point is `js/app.js`. The other `.js` files are chunks that it imports. The `.map` files are their source maps, with the names that the comments at the end of the JS files give them.
 - `fonts/*` are the fonts from `app/assets/fonts/`, in the same folders.
-- `logos/*.svg` are the static Hanakai, Hanami, Dry and Rom logos.
+- `logos/*.svg` are the Hanakai, Hanami, Dry and Rom logos. Each logo has two files.
+  - `logos/<name>.svg` is the static logo. Use it as an image file.
+  - `logos/<name>-animated.svg` is the animated logo. Put its content inline in the page, because the kit's CSS (`css/animated-logos.css`) and JS (the `anim-logo-tap` view) animate its parts. It is 64 pixels wide and high; set another size with CSS. It plays when the pointer enters the nearest element around it with the class `hk-project-heading`, or the logo itself when there is no such element.
 - `projects.yml` is a copy of `content/projects.yml`.
 
 All links in the header and footer are root-relative, so a site that uses the kit must be served on hanakai.org.
