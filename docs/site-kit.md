@@ -1,6 +1,6 @@
 # Site kit
 
-Other sites on hanakai.org (such as the API docs at `/api/`) use the site's header, footer and design. The site puts these in a _site kit_ for them. The kit is not part of the site, and the site does not serve it: CI publishes it on the `site-kit` branch of this repo, and the other sites get it from there.
+Other sites on hanakai.org (such as the API docs at `/api`) use the site's header, footer and design. The site puts these in a _site kit_ for them. The kit is not part of the site, and the site does not serve it: CI publishes it on the `site-kit` branch of this repo, and the other sites get it from there.
 
 The first three sections are for the people who build a site that uses the kit. The last three are for the people who work on this site.
 
