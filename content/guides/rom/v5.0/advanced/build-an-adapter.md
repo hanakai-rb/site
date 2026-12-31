@@ -103,6 +103,8 @@ This is it! Now our array adapter can be setup using ROM:
 configuration= ROM::Configuration.new(:array)
 
 class Users < ROM::Relation[:array]
+  schema(infer: true)
+
   def by_name(name)
     select { |user| user[:name] == name }
   end
