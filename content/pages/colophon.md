@@ -30,7 +30,7 @@ The complete source is on GitHub at [hanakai-rb/site](https://github.com/hanakai
 
 ## Privacy
 
-We use [Tinylytics](https://tinylytics.app) for lightweight, privacy-respecting analytics. It does not use cookies, does not track you across sites, and does not collect personal information. We do not run any other third-party trackers.
+We use [NeatStats](https://neatstats.net) for lightweight, privacy-respecting analytics. It does not use cookies, does not track you across sites, and does not collect personal information. We do not run any other third-party trackers.
 
 ## Licensing
 
