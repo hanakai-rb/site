@@ -169,7 +169,18 @@ There are 2 requirements that every overridden association view must meet:
 
 - They must always return a relation instance
 - Returned relation's schema **must include a valid combine key**, which is used
-  to merge data into nested structures. Typically, combine keys are simply the same as join keys. See `Combine keys vs join keys` sub-section to learn more
+  to merge data into nested structures. Typically, combine keys are the same as
+  join keys. See [Combine keys vs join keys](#combine-keys-vs-join-keys).
+
+## Combine keys vs join keys
+
+For a user with many tasks, a SQL join matches `users.id` to `tasks.user_id`.
+These columns are the **join keys**.
+
+When you use `combine`, ROM uses **combine keys** to group the fetched tasks by
+user. The mapping `id: :user_id` pairs each user's `id` with the task's `user_id`.
+A custom view that selects `id` and `title` must also include `user_id` in its
+schema so ROM can group the tasks.
 
 ## Using associations to manually preload relations
 
