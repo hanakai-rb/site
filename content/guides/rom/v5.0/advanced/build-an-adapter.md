@@ -100,9 +100,11 @@ ROM.register_adapter(:array, ROM::ArrayAdapter)
 This is it! Now our array adapter can be setup using ROM:
 
 ```ruby
-configuration= ROM::Configuration.new(:array)
+configuration = ROM::Configuration.new(:array)
 
 class Users < ROM::Relation[:array]
+  schema(infer: true)
+
   def by_name(name)
     select { |user| user[:name] == name }
   end
@@ -296,7 +298,7 @@ configuration.register_command(CreateUser)
 configuration.register_command(UpdateUser)
 configuration.register_command(DeleteUser)
 
-rom = ROM.create_container(configuration)
+rom = ROM.container(configuration)
 
 create_users = rom.commands[:users][:create]
 update_user = rom.commands[:users][:update]
