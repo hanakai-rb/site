@@ -2,11 +2,11 @@
 title: Virtus Legacy
 ---
 
-Dry Struct is a successor of earlier project called [Virtus](https://github.com/solnic/virtus). Virtus gained relative popularity in Ruby world with 3.7k stars on Github and over 125M downloads on RubyGems (stats for April 2026). It was officially discontinued in 2021 in favor of Dry ecosystem.
+Dry Struct is a successor of earlier project called [Virtus](https://github.com/solnic/virtus). Virtus gained relative popularity in Ruby world with 3.7k stars on GitHub and over 125M downloads on RubyGems (stats for April 2026). It was officially discontinued in 2021 in favor of Dry ecosystem.
 
 ### Differences between Dry Struct and Virtus
 
-Dry Struct` look somewhat similar to Virtus but there are few significant differences:
+Dry Struct looks somewhat similar to Virtus but there are few significant differences:
 
 - Structs don't provide attribute writers and are meant to be used as "data objects" exclusively
 - Handling of attribute values is provided by standalone type objects from `dry-types`, which gives you way more powerful features

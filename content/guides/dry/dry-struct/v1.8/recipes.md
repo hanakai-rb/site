@@ -11,7 +11,7 @@ User.new('name' => 'Jane')
 #=> [User.new] :name is missing in Hash input (Dry::Struct::Error)
 ```
 
-However, you can opt in for a more permissive behavior, where noth kinds of keys are accepted.
+However, you can opt in for a more permissive behavior, where both kinds of keys are accepted.
 
 ```ruby
 require 'dry-struct'
@@ -104,7 +104,7 @@ User.new(name: 'Jane', age: nil)
 
 ### Creating a custom struct class
 
-If you want all of your struct to share some of the modified behavior menioned above, you can create a custom-purposed base struct class and the reuse it your application or gem
+If you want all of your structs to share some of the modified behavior mentioned above, you can create a custom-purposed base struct class and then reuse it in your application or gem
 
 ```ruby
 class MyStruct < Dry::Struct

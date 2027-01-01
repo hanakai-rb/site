@@ -48,7 +48,7 @@ User::Address
 
 ### Optional nested structs
 
-If you have a `User` class defined like above and you will try to instntiate it without `address`, it will raise an exception.
+If you have a `User` class defined like above and you try to instantiate it with `address: nil`, it will raise an exception.
 
 ```ruby
 User.new(name: "Jane", address: nil)

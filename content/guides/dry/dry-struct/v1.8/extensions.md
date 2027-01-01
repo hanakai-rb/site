@@ -2,7 +2,7 @@
 title: Extensions
 ---
 
-Dry Struct provides one extension.
+Dry Struct provides two extensions.
 
 ## super_diff
 
@@ -27,4 +27,20 @@ gem 'super_diff', group: :test
 
 # spec_helper.rb
 Dry::Struct.load_extensions(:super_diff)
+```
+
+## pretty_print
+
+The `pretty_print` extension makes `pp` print structs over multiple lines when they don't fit on one line:
+
+```
+#<User
+ name="Jane Doe",
+ email="jane@example.com",
+ age=21,
+ address="221B Baker Street, London">
+```
+
+```ruby
+Dry::Struct.load_extensions(:pretty_print)
 ```
