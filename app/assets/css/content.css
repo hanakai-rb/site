@@ -563,6 +563,16 @@
   }
 }
 
+/* A pair of images, one for each theme, such as light and dark screenshots.
+   Only the one matching the site's current theme shows. This follows the
+   `.dark` class from the theme switcher, not `prefers-color-scheme`, so it
+   respects a reader's own choice of theme. Without that class (for example,
+   with JavaScript off), the light image shows. */
+html:not(.dark) .dark-only,
+html.dark .light-only {
+  display: none;
+}
+
 .table-wrapper {
   margin-block-start: calc(var(--spacing) * 4);
   margin-block-end: calc(var(--spacing) * 6);

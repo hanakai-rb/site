@@ -5,7 +5,9 @@
   "
   data-defo-size-to-var="<%= { blockVarName: "--hk-nav-height" }.to_json %>"
 >
-  <%= render "layouts/header/dismissible_banner" %>
+  <% unless defined?(banner) && banner == false %>
+    <%= render "layouts/header/dismissible_banner" %>
+  <% end %>
 
   <div
     class="
@@ -33,12 +35,16 @@
       </a>
     </div>
 
-    <%= scope(:top_nav).render "header/nav_desktop" %>
+    <%#
+      The header's partials use full paths, so that the header also renders outside the app layout.
+      A short path such as "header/nav_desktop" works only when the app layout has rendered first.
+    %>
+    <%= scope(:top_nav).render "layouts/header/nav_desktop" %>
 
-    <%= render "header/nav_mobile_buttons" %>
+    <%= render "layouts/header/nav_mobile_buttons" %>
   </div>
 
-  <%= scope(:top_nav).render "header/nav_mobile" %>
+  <%= scope(:top_nav).render "layouts/header/nav_mobile" %>
 
   <div class="relative h-[7px]">
     <div class="absolute inset-x-0 top-0 h-[14px]">

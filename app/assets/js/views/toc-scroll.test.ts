@@ -1,5 +1,65 @@
 import { describe, expect, it, beforeEach, afterEach } from "vitest";
-import { findClosestIndex, findElements } from "./toc-scroll";
+import { findClosestIndex, findElements, scrollTopToFollow } from "./toc-scroll";
+
+describe(scrollTopToFollow, () => {
+  // Three headings 400px apart on the page. Their links are 100px apart in the list. The element
+  // that holds the list can scroll 50px.
+  const follow = (scrolled: number, remaining = 2000) =>
+    scrollTopToFollow({
+      stops: [
+        { distance: 100 - scrolled, linkTop: 0 },
+        { distance: 500 - scrolled, linkTop: 100 },
+        { distance: 900 - scrolled, linkTop: 200 },
+      ],
+      remaining,
+      maxScrollTop: 50,
+    });
+
+  it("returns the top before the first heading", () => {
+    expect(follow(0)).toBe(0);
+    expect(follow(100)).toBe(0);
+  });
+
+  it("returns a position in proportion to the link when a heading is in place", () => {
+    expect(follow(500)).toBe(25);
+  });
+
+  it("returns a position in between when the page is between two headings", () => {
+    expect(follow(300)).toBe(12.5);
+    expect(follow(800)).toBe(43.75);
+  });
+
+  it("returns the bottom after the last heading", () => {
+    expect(follow(900)).toBe(50);
+    expect(follow(1200)).toBe(50);
+  });
+
+  it("reaches the bottom at the end of the page when the last heading cannot get into place", () => {
+    // The page ends 700px down, so the last heading (at 900px) cannot get into place.
+    expect(follow(500, 200)).toBe(25);
+    expect(follow(600, 100)).toBe(37.5);
+    expect(follow(700, 0)).toBe(50);
+  });
+
+  it("returns undefined when the list fits in the element", () => {
+    expect(
+      scrollTopToFollow({
+        stops: [
+          { distance: 0, linkTop: 0 },
+          { distance: 400, linkTop: 100 },
+        ],
+        remaining: 1000,
+        maxScrollTop: 0,
+      }),
+    ).toBeUndefined();
+  });
+
+  it("returns undefined when there is only one link", () => {
+    expect(
+      scrollTopToFollow({ stops: [{ distance: 0, linkTop: 0 }], remaining: 1000, maxScrollTop: 50 }),
+    ).toBeUndefined();
+  });
+});
 
 describe(findClosestIndex, () => {
   const values = [0, 1, 3, 10, 11.5];

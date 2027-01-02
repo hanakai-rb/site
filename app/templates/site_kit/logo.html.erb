@@ -1,0 +1,5 @@
+<% if animated %>
+  <%= render "svgs/#{name}_logo_animated", width: 64, height: 64, class_name: "", trigger_selector: trigger_selector %>
+<% else %>
+  <%= render "svgs/#{name}_logo_static", width: 64, height: 64, class_name: "" %>
+<% end %>

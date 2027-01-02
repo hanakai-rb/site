@@ -140,7 +140,14 @@ async function renderEntry(entry) {
   const tree = template(entry.data);
   const fonts = await getFonts();
   const svg = await satori(tree, { width: WIDTH, height: HEIGHT, fonts });
-  return new Resvg(svg, { fitTo: { mode: "width", value: WIDTH } }).render().asPng();
+  // Satori converts all text to paths, so Resvg needs no fonts. By default, Resvg scans every font
+  // installed on the system for each image, which can take longer than the render itself.
+  return new Resvg(svg, {
+    fitTo: { mode: "width", value: WIDTH },
+    font: { loadSystemFonts: false },
+  })
+    .render()
+    .asPng();
 }
 
 async function main() {

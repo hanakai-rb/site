@@ -32,6 +32,9 @@ type Props = {
 };
 
 const LOCALSTORAGE_KEY = "hk-pagefind-search";
+// A link to any page can open the search with a term: `/learn?search=router`. An empty value opens
+// the search with no term. The API docs link to the search this way.
+const URL_PARAM = "search";
 const EXPIRY_MS = 60 * 60 * 1000;
 
 export const pagefindSearchViewFn: ViewFn<Props> = (
@@ -44,6 +47,8 @@ export const pagefindSearchViewFn: ViewFn<Props> = (
   let pagefindInstance: PagefindUI;
   let pagefindUiForm: HTMLFormElement | null = null;
   let pagefindUiSearchInput: HTMLInputElement | null = null;
+  // The term from the page’s URL, or null when the URL does not ask for a search.
+  const urlSearch = new URLSearchParams(window.location.search).get(URL_PARAM);
   // We manage initial focus ourselves (synchronously, inside the click handler) so that iOS
   // Safari sees the focus() call as part of the user gesture and raises the virtual keyboard.
   const focusTrap = createFocusTrap(contextNode, {
@@ -68,7 +73,9 @@ export const pagefindSearchViewFn: ViewFn<Props> = (
     // by Pagefind’s indexing process.
     await Promise.all([loadCSS("/pagefind/pagefind-ui.css"), loadScript("/pagefind/pagefind-ui.js")]);
 
-    const cachedState = retrieveSearchStateCache();
+    // A search from the URL replaces the remembered search and its filters, so that the link
+    // searches every project.
+    const cachedState = urlSearch === null ? retrieveSearchStateCache() : undefined;
 
     // Initialise Pagefind UI. See https://pagefind.app/docs/ui/ for details.
     pagefindInstance = new PagefindUI({
@@ -91,6 +98,9 @@ export const pagefindSearchViewFn: ViewFn<Props> = (
       const { filters, search } = cachedState;
       pagefindInstance.triggerFilters(filters);
       pagefindInstance.triggerSearch(search);
+    }
+    if (urlSearch) {
+      pagefindInstance.triggerSearch(urlSearch);
     }
   };
 
@@ -224,6 +234,10 @@ export const pagefindSearchViewFn: ViewFn<Props> = (
   window.addEventListener("keydown", onKeyDown, { capture: true });
   window.addEventListener("pagehide", onPageHide);
   document.addEventListener("visibilitychange", onVisibilityChange);
+
+  if (urlSearch !== null) {
+    activate();
+  }
 
   return {
     destroy: () => {

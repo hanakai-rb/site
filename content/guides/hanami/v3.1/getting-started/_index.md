@@ -182,7 +182,8 @@ If all has gone well, you should see output similar to:
 08:14:35 web.1    | *  Max threads: 5
 08:14:35 web.1    | *  Environment: development
 08:14:35 web.1    | *          PID: 56250
-08:14:35 web.1    | * Listening on http://0.0.0.0:2300
+08:14:35 web.1    | * Listening on http://127.0.0.1:2300
+08:14:35 web.1    | * Listening on http://[::1]:2300
 08:14:35 web.1    | * Starting control server on http://127.0.0.1:9293
 08:14:35 web.1    | * Starting control server on http://[::1]:9293
 08:14:35 web.1    | Use Ctrl-C to stop

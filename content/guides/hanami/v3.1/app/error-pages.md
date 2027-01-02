@@ -6,7 +6,7 @@ When an error goes unhandled in development, Hanami shows a detailed error page 
 
 The error page comes from the hanami-webconsole gem, which new Hanami apps include in the `:development` group of their `Gemfile`. You can turn the page on or off with the `config.render_detailed_errors` app setting, which defaults to `true` in development only.
 
-The error page is shown only to requests from your own machine only (from a loopback address such as `127.0.0.1`).
+The error page is shown only to requests from your own machine (from a loopback address such as `127.0.0.1`). If you run your app in Docker, a VM or on a remote dev box, see [Showing the error page in Docker or a VM](#showing-the-error-page-in-docker-or-a-vm).
 
 To learn about the error pages that your app shows in production, see [Rendering errors](//guide/views/rendering-errors).
 
@@ -27,8 +27,6 @@ $ HANAMI_EDITOR=zed bundle exec hanami server
 
 Without `HANAMI_EDITOR`, Hanami looks for one of these editors in your `VISUAL` or `EDITOR` environment variables (so `EDITOR="code -w"` gives VS Code). Otherwise, it links to VS Code.
 
-<!-- TODO: The diagnostic example in this section was checked against hanami-webconsole's API, but it was not run. Its 'no such table' check works only for SQLite. Test it, or use a better example. -->
-
 ## Error diagnostics
 
 > [!NOTE]
@@ -47,19 +45,21 @@ A diagnostic is a plain Ruby class. It's built with the exception and a context 
 
 Explanations and fixes can use a small subset of Markdown: paragraphs, `- ` lists, inline code in backticks and fenced code blocks.
 
+This example explains a missing database table. Its `applies?` method looks for the messages that ROM, SQLite, PostgreSQL and MySQL give for a table that doesn't exist.
+
 ```ruby
 # app/diagnostics/missing_table.rb
 
 module Bookshelf
   module Diagnostics
     class MissingTable
+      MESSAGES = /probably doesn't exist|no such table|relation ".+" does not exist|Table '.+' doesn't exist/
+
       def initialize(exception, context)
         @exception = exception
       end
 
-      def applies?
-        @exception.message.include?("no such table")
-      end
+      def applies? = @exception.message.match?(MESSAGES)
 
       def title = "Database table missing"
 
@@ -86,10 +86,10 @@ Register your diagnostics in `config/diagnostics.rb`, with the exception's class
 ```ruby
 # config/diagnostics.rb
 
-Hanami::Diagnostics.register "Sequel::DatabaseError", Bookshelf::Diagnostics::MissingTable
+Hanami::Diagnostics.register "Sequel::Error", Bookshelf::Diagnostics::MissingTable
 ```
 
-The above diagnostic is checked for any `Sequel::DatabaseError`, including its subclasses and errors with a `Sequel::DatabaseError` in their `#cause` chain. Its `applies?` method narrows this down further.
+The above diagnostic is checked for any `Sequel::Error`, including its subclasses and errors with a `Sequel::Error` in their `#cause` chain. `Sequel::Error` is the parent of `Sequel::DatabaseError`, so this also catches the error that ROM raises when a relation's table doesn't exist yet. Its `applies?` method narrows this down further.
 
 Keep your `Hanami::Diagnostics.register` calls in this file only. Hanami Webconsole loads it in development, and `Hanami::Diagnostics` doesn't exist in other environments.
 
@@ -106,3 +106,27 @@ spec.metadata["hanami_diagnostics"] = "lib/my_gem/diagnostics.rb"
 # lib/my_gem/diagnostics.rb
 Hanami::Diagnostics.register "MyGem::ConfigError", "MyGem::Diagnostics::ConfigError"
 ```
+
+## Showing the error page in Docker or a VM
+
+The error page is shown only to requests from a loopback address, such as `127.0.0.1`. If you run your app in Docker, a devcontainer, a VM or on a remote dev box, your browser's requests come from another address, so you don't see the error page.
+
+To allow another address, call `Hanami::Webconsole::Middleware.allow_ip!` in your app class. Give it an IP address (such as `"192.168.1.10"`) or a subnet:
+
+```ruby
+# config/app.rb
+
+module Bookshelf
+  class App < Hanami::App
+    if Hanami.env?(:development) && Hanami.bundled?("hanami-webconsole")
+      require "hanami/webconsole"
+      Hanami::Webconsole::Middleware.allow_ip!("192.168.0.0/16")
+    end
+  end
+end
+```
+
+Hanami doesn't load hanami-webconsole until it builds your router, so you need to require it yourself here. Check for the development env too: the gem is usually bundled in the test env as well, and once it's loaded, every exception captures its bindings, which slows down your tests.
+
+> [!WARNING]
+> The console runs any Ruby code it receives. Allow only addresses from networks you trust.

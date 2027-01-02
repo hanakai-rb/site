@@ -3,10 +3,15 @@
 module Site
   module Content
     class GenerateRedirects
-      include Deps["repos.guide_repo"]
+      include Deps["repos.guide_repo", "settings"]
 
       def call
         redirects = []
+
+        # Serve the API docs (a separate Netlify site) at /api, and every path under it
+        redirects
+          .push("/api #{settings.api_docs_origin}/api 200")
+          .push("/api/* #{settings.api_docs_origin}/api/:splat 200")
 
         # Redirect version-only URLs to the first guide at that version
         versioned_orgs = DEFAULT_GUIDE_VERSIONS.select { |_, version| version }.keys

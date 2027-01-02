@@ -21,6 +21,8 @@ config/db/migrate
 └── 20240717170318_add_published_at_to_posts.sql
 ```
 
+Hanami keeps a record of which migrations have run in a `schema_migrations` table in your database. To use a different table, see [Migrations table](//page/configuration#migrations-table).
+
 ## Direction
 
 Migration files are bi-directional, they define schema changes _forward_ and _backward_, or `up` and `down` in Sequel’s syntax. This is important, in case your migration changes cause a problem you will want to roll them back as quickly as possible, and requiring a fresh migration to do this may take too much time.

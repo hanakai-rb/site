@@ -141,6 +141,8 @@ gw.adapter :sql do |sql|
 end
 ```
 
+Skipping defaults doesn't change the [migrations table](#migrations-table). A gateway's adapter still uses the table set on `config.adapter :sql`, unless it sets its own `migrations_table`.
+
 More on [Sequel Extensions](http://sequel.jeremyevans.net/rdoc/files/doc/extensions_rdoc.html)
 
 ## SQLite
@@ -289,6 +291,64 @@ class Users < Hanami::DB::Relation
   schema infer: true
 end
 ```
+
+## Migrations table
+
+Hanami keeps a record of which migrations have run in a table in your database. By default, this table is `schema_migrations`. To use a different table, set `migrations_table` on the SQL adapter:
+
+```ruby
+# config/providers/db.rb
+Hanami.app.configure_provider :db do
+  config.adapter :sql do |sql|
+    sql.migrations_table = :hanami_migrations
+  end
+end
+```
+
+A custom table is useful when the app and a slice (or two slices) migrate the same database, since each needs its own table. It also helps if your database already has a `schema_migrations` table from another app, such as a Rails app.
+
+Give the table name as a symbol or a string. For a table in a specific schema, use `Sequel[:schema][:table]`, such as `Sequel[:admin][:hanami_migrations]`.
+
+When you set `migrations_table` on `config.adapter :sql`, it applies to every SQL gateway. To set it for one gateway only, set it on that gateway's adapter:
+
+```ruby
+# config/providers/db.rb
+Hanami.app.configure_provider :db do
+  config.gateway :legacy do |gw|
+    gw.adapter :sql do |sql|
+      sql.migrations_table = :legacy_migrations
+    end
+  end
+end
+```
+
+A gateway's own table takes precedence. If a gateway's adapter calls `skip_defaults`, it still uses the table from `config.adapter :sql`, unless it sets its own.
+
+Slices use their parent's migrations table, along with the rest of their [database configuration](#slice-configuration). To give a slice its own table, set it in the slice's own provider config:
+
+```ruby
+# slices/main/config/providers/db.rb
+Main::Slice.configure_provider :db do
+  config.adapter :sql do |sql|
+    sql.migrations_table = :main_migrations
+  end
+end
+```
+
+The `hanami db` commands use this table for each gateway. The `#run_migrations` and `#pending_migrations?` methods on a ROM gateway don't use this setting.
+
+> [!WARNING]
+> If you change `migrations_table` for an existing database, rename its migrations table to match. Then run `hanami db structure dump` to update your `config/db/structure.sql`. Otherwise, `hanami db migrate` tries to run every migration again.
+
+### Cleaning your test database
+
+The generated test support for cleaning your databases keeps the `schema_migrations` table when it truncates your test databases. If you use a custom table, add it to the `except:` list in `spec/support/db/cleaning.rb` (or `test/support/db/cleaning.rb` if you use Minitest):
+
+```ruby
+DatabaseCleaner[:sequel, db: db].clean_with :truncation, except: ["schema_migrations", "hanami_migrations"]
+```
+
+Otherwise, your test database loses its record of which migrations have run, and `hanami db migrate` fails when it runs against your test database.
 
 ## Container Keys
 
