@@ -13,7 +13,7 @@ With operations, you can model your logic as a linear flow of steps, each return
 To create an operation, run `hanami generate operation`:
 
 ```shell
-$ bundle exec hanami generate operation books.create
+bundle exec hanami generate operation books.create
 ```
 
 This will give you the following:

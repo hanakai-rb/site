@@ -20,13 +20,13 @@ Make sure you have Ruby and Node.js installed. See [.tool-versions](.tool-versio
 Then, to set up the site:
 
 ```shell
-$ bin/setup
+bin/setup
 ```
 
 To see common commands for operating the site:
 
 ```shell
-$ bin/setup help
+bin/setup help
 ```
 
 ## Working on guides

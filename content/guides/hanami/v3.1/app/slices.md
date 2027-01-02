@@ -15,7 +15,7 @@ Hanami provides a slice generator. To create an API slice, run `bundle exec hana
 This creates a directory in `slices`, adding some slice-specific classes like actions:
 
 ```shell
-$ bundle exec hanami generate slice api
+bundle exec hanami generate slice api
 
 slices
 └── api
@@ -26,7 +26,7 @@ slices
 Simply creating a new directory in `slices` will also create a slice:
 
 ```shell
-$ mkdir -p slices/admin
+mkdir -p slices/admin
 
 slices
 └── admin
@@ -336,7 +336,7 @@ Loading specific slices brings the benefit of stronger code isolation, faster bo
 To do this, set the `HANAMI_SLICES` environment variable with a comma-separated list of slice names.
 
 ```shell
-$ HANAMI_SLICES=cdn,other_slice_here bundle exec your_hanami_command
+HANAMI_SLICES=cdn,other_slice_here bundle exec your_hanami_command
 ```
 
 Setting this environment variable is a shortcut for setting `config.slices` in your app class.

@@ -7,7 +7,7 @@ title: Server
 Launches Hanami's development server for developing against your application locally.
 
 ```shell
-$ bundle exec hanami server
+bundle exec hanami server
 
 Puma starting in single mode...
 * Puma version: 8.2.0 ("Windows 96")
@@ -24,7 +24,7 @@ Use Ctrl-C to stop
 **This server is for local development only**. In production, use the following to start your application serving web requests with Puma:
 
 ```shell
-$ bundle exec puma -C config/puma.rb
+bundle exec puma -C config/puma.rb
 ```
 
 <!-- TODO: Confirm how debuggers interact with reloading and document any gotchas here. -->
@@ -38,7 +38,7 @@ This feature is provided by the hanami-reloader gem. See the [code reloading gui
 To disable code reloading, start the server with the `--no-code-reloading` option:
 
 ```shell
-$ bundle exec hanami server --no-code-reloading
+bundle exec hanami server --no-code-reloading
 ```
 
 If you want to disable code reloading permanently, remove the gem from your app's `Gemfile`.
@@ -48,7 +48,7 @@ If you want to disable code reloading permanently, remove the gem from your app'
 In development, the server listens on `localhost` only, so other machines on your network can't reach your app. If you run your app in Docker, a devcontainer or a VM, listen on all interfaces instead, so your browser on the host machine can reach it. Use the `--host` option:
 
 ```shell
-$ bundle exec hanami server --host 0.0.0.0
+bundle exec hanami server --host 0.0.0.0
 ```
 
 Or set the `HANAMI_HOST` env var, such as in your container's environment or your `.env.development`. The `--host` option takes precedence over `HANAMI_HOST`.

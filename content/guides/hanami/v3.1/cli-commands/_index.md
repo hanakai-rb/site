@@ -21,7 +21,7 @@ Hanami provides a command line interface with helpful commands for generating a 
 After an initial install via `gem install hanami`, hanami offers two commands:
 
 ```shell
-$ hanami --help
+hanami --help
 
 Commands:
   hanami new APP         # Generate a new Hanami app
@@ -35,7 +35,7 @@ When executed from within a Hanami app, hanami offers a different set of command
 These commands can be listed using the `--help` flag.
 
 ```shell
-$ bundle exec hanami --help
+bundle exec hanami --help
 Commands:
   hanami assets [SUBCOMMAND]
   hanami console                              # Start app console (REPL)

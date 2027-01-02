@@ -175,7 +175,7 @@ Hanami looks for your app class in `config/app.rb`. It searches the current dire
 If your app class is in a different file, set the `HANAMI_APP_PATH` environment variable to that file's path, relative to the current directory:
 
 ```shell
-$ HANAMI_APP_PATH=app/hanami.rb bundle exec hanami server
+HANAMI_APP_PATH=app/hanami.rb bundle exec hanami server
 ```
 
 This is useful when you combine Hanami with another framework. It applies everywhere your app is loaded, including the server, the console, `hanami` commands and your tests.

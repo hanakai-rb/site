@@ -416,7 +416,7 @@ If you have many redirects or need to implement custom logic, you might consider
 Hanami provides a `hanami routes` command to inspect your application's routes. Run `bundle exec hanami routes` on the command line to view current routes:
 
 ```shell
-$ bundle exec hanami routes
+bundle exec hanami routes
 
 GET     /                             home                          as :root
 GET     /books                        books.index

@@ -7,7 +7,7 @@ title: Assets
 Compiles the app's [assets](//guide/actions) into bundles for use in production:
 
 ```shell
-$ bundle exec hanami assets compile
+bundle exec hanami assets compile
 [bookshelf]
 [bookshelf]   public/assets/app-SQ36TYM4.js       53b
 [bookshelf]   public/assets/app-KUHJPSX7.css      45b
@@ -22,7 +22,7 @@ $ bundle exec hanami assets compile
 Watches for changes to your assets and compiles the relevant files immediately. This is a long-running command, and is run by [hanami dev](//page/dev) by default.
 
 ```shell
-$ bundle exec hanami assets watch
+bundle exec hanami assets watch
 [bookshelf] [watch] build finished, watching for changes...
 [bookshelf] [watch] build started (change: "app/assets/js/app.js")
 [bookshelf] [watch] build finished

@@ -7,7 +7,7 @@ title: Dev
 Starts Hanami application in development mode.
 
 ```shell
-$ bundle exec hanami dev
+bundle exec hanami dev
 ```
 
 ### Procfile.dev
