@@ -1,5 +1,10 @@
 # frozen_string_literal: true
 
+# The settings and the first routes for the static build of the pages.
+#
+# Site::ParallelCrawler (in lib/site/parallel_crawler.rb) builds the pages. It loads this file once
+# in each of its processes, so this file boots the app in each one.
+
 require "hanami/boot"
 
 Parklife.application.configure do |config|
@@ -36,36 +41,4 @@ Parklife.application.routes do
 
   # Services typically allow a custom 404 page.
   # get '/404.html'
-end
-
-# Build search index after Parkfile is loaded
-# This will run during the build process
-at_exit do
-  if $!.nil? || $!.is_a?(SystemExit) && $!.success?
-    # Only build search index if parklife build was successful
-    if defined?(Parklife) && ARGV.include?("build")
-      puts "\n==> Building Pagefind search index..."
-      require "fileutils"
-
-      puts "Indexing build directory..."
-      FileUtils.mkdir_p("build")
-      result = system("npx pagefind --site build")
-
-      if result
-        # Calculate total size of pagefind directory
-        total_size = Dir.glob("build/pagefind/**/*")
-          .select { |f| File.file?(f) }
-          .sum { |f| File.size(f) }
-
-        size_kb = (total_size / 1024.0).round(2)
-
-        puts "✓ Pagefind index built successfully"
-        puts "  - build/pagefind/"
-        puts "  - Index size: #{size_kb}KB"
-      else
-        puts "✗ Failed to build Pagefind index"
-        exit 1
-      end
-    end
-  end
 end

@@ -11,33 +11,50 @@ rm -rf build public/pagefind public/og
 # Compile frontend assets
 bundle exec hanami assets compile
 
-# Generate og:images (writes into public/og/, copied into build/ below)
-bundle exec rake og:generate
+# Generate the og:images and the sitemap. Both are written into public/, which is copied into build/
+# below. The pages do not need these files, so this runs in the background while the pages build.
+# Its output is kept in a file and shown when it is done.
+public_files_log=$(mktemp)
+bundle exec rake og:generate sitemap:create > "$public_files_log" 2>&1 &
+public_files_pid=$!
 
-# Generate sitemap.
-bundle exec rake sitemap:create
+# Stop the background jobs if this script exits early
+search_index_pid=
+trap 'kill $public_files_pid $search_index_pid 2>/dev/null || true; rm -f "$public_files_log"' EXIT
 
-# Build with Parklife - and forward arguments sent to this script.
-# Note: Search index is built as part of the Parklife build process (see Parkfile)
-bundle exec parklife build "$@"
+# Build the pages into build/, using the routes and settings in the Parkfile
+bundle exec rake pages:build
+
+# Build the search index from the pages. This runs in the background during the steps below.
+node bin/search_index/build.mjs build &
+search_index_pid=$!
 
 # Copy static content files to build/
 bundle exec rake content:copy_files
+
+# Wait for the og:images and the sitemap
+public_files_status=0
+wait "$public_files_pid" || public_files_status=$?
+cat "$public_files_log"
+if [ "$public_files_status" -ne 0 ]; then
+  exit "$public_files_status"
+fi
 
 # Copy all public resources to build/
 if [ -d public ]; then
   cp -R public/* build
 fi
 
+bin/generate-redirects
+
+# Wait for the search index
+wait "$search_index_pid"
+
 # Mirror the search index back into public/ so spec helpers (and future runs
 # of this script) find it without rebuilding.
-if [ -d build/pagefind ]; then
-  rm -rf public/pagefind
-  cp -R build/pagefind public/pagefind
-fi
+rm -rf public/pagefind
+cp -R build/pagefind public/pagefind
 
 # List all files in the build (useful for debugging).
 echo
 find build -type f | sort
-
-bin/generate-redirects

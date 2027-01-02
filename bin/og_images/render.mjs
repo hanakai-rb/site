@@ -14,13 +14,19 @@
  * but different output paths share a single render. The cache is invalidated
  * wholesale when the renderer fingerprint (this script, templates, fonts,
  * deps) changes — see computeRendererFingerprint below.
+ *
+ * Entries that are not in the cache are rendered in worker threads, so that
+ * several images render at the same time. Each worker thread runs this same
+ * script — see renderInWorkers and workerMain below.
  */
 
 import { readFile, writeFile, mkdir, rm, copyFile, readdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { availableParallelism } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { Worker, isMainThread, workerData } from "node:worker_threads";
 import satori from "satori";
 import { Resvg } from "@resvg/resvg-js";
 
@@ -39,12 +45,6 @@ const HEIGHT = 630;
 // itself one of the files hashed into the renderer fingerprint, so any edit
 // will invalidate the cache.
 const CACHE_VERSION = "1";
-
-// Lazy so a fully warm cache skips wawoff2 decompression entirely.
-let fontsPromise = null;
-function getFonts() {
-  return (fontsPromise ??= loadFonts());
-}
 
 async function listFontFiles() {
   const fontsDir = join(projectRoot, "app", "assets", "fonts");
@@ -133,12 +133,11 @@ async function ensureCacheReady(currentFingerprint) {
   await writeFile(fingerprintPath, currentFingerprint);
 }
 
-async function renderEntry(entry) {
+async function renderEntry(entry, fonts) {
   const template = templates[entry.template];
   if (!template) throw new Error(`Unknown template: ${entry.template}`);
 
   const tree = template(entry.data);
-  const fonts = await getFonts();
   const svg = await satori(tree, { width: WIDTH, height: HEIGHT, fonts });
   // Satori converts all text to paths, so Resvg needs no fonts. By default, Resvg scans every font
   // installed on the system for each image, which can take longer than the render itself.
@@ -148,6 +147,44 @@ async function renderEntry(entry) {
   })
     .render()
     .asPng();
+}
+
+// Renders the given jobs in worker threads. Each thread takes an equal share of the jobs.
+//
+// The fonts are loaded here and given to each thread, because wawoff2 does not decompress fonts
+// correctly inside a worker thread. A fully warm cache has no jobs, and so loads no fonts.
+async function renderInWorkers(jobs) {
+  if (jobs.length === 0) return;
+
+  const fonts = await loadFonts();
+  const workerCount = Math.min(availableParallelism(), jobs.length);
+
+  const workers = Array.from({ length: workerCount }, (_, i) => {
+    const workerJobs = jobs.filter((_, j) => j % workerCount === i);
+
+    return new Promise((resolve, reject) => {
+      const worker = new Worker(new URL(import.meta.url), { workerData: { jobs: workerJobs, fonts } });
+      worker.on("error", reject);
+      worker.on("exit", (code) => {
+        if (code === 0) resolve();
+        else reject(new Error(`og:image worker thread stopped with exit code ${code}`));
+      });
+    });
+  });
+
+  await Promise.all(workers);
+}
+
+// Runs in each worker thread. Renders the thread's jobs, and writes each image to the cache and to
+// its output paths.
+async function workerMain() {
+  const { jobs, fonts } = workerData;
+
+  for (const { entry, cachePath, outPaths } of jobs) {
+    const png = await renderEntry(entry, fonts);
+    await writeFile(cachePath, png);
+    for (const outPath of outPaths) await writeFile(outPath, png);
+  }
 }
 
 async function main() {
@@ -163,30 +200,38 @@ async function main() {
   await mkdir(outputRoot, { recursive: true });
 
   let hits = 0;
-  let misses = 0;
   const start = Date.now();
+
+  // The entries to render, by cache path. Entries with the same inputs share one render.
+  const jobs = new Map();
 
   for (const entry of manifest) {
     const cachePath = join(cacheRoot, `${entryKey(entry)}.png`);
     const outPath = join(outputRoot, entry.output);
     await mkdir(dirname(outPath), { recursive: true });
 
-    if (existsSync(cachePath)) {
+    if (jobs.has(cachePath)) {
+      jobs.get(cachePath).outPaths.push(outPath);
+    } else if (existsSync(cachePath)) {
       await copyFile(cachePath, outPath);
       hits += 1;
     } else {
-      const png = await renderEntry(entry);
-      await writeFile(cachePath, png);
-      await writeFile(outPath, png);
-      misses += 1;
+      jobs.set(cachePath, { entry, cachePath, outPaths: [outPath] });
     }
   }
+
+  await renderInWorkers([...jobs.values()]);
+  const misses = manifest.length - hits;
 
   const elapsed = ((Date.now() - start) / 1000).toFixed(2);
   console.log(`✓ og:images: ${hits} cached, ${misses} rendered in ${elapsed}s → public/og/`);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (isMainThread) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+} else {
+  await workerMain();
+}
